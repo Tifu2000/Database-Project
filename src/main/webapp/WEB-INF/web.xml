@@ -68,6 +68,17 @@
 		<url-pattern>/onlineLearner</url-pattern>
 	</servlet-mapping>
 
+	<servlet>
+		<servlet-name>viewMain_servlet</servlet-name>
+		<servlet-class>de.unidue.inf.is.ViewMainServlet</servlet-class>
+	</servlet>
+
+	<servlet-mapping>
+		<servlet-name>viewMain_servlet</servlet-name>
+		<url-pattern>/ViewMain</url-pattern>
+	</servlet-mapping>
+
+
 	<!-- Prevent the visiting of MVC Views from outside the servlet container. 
 		RequestDispatcher.forward/include should and will still work. Removing this 
 		may open security holes! -->
