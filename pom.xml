@@ -22,7 +22,7 @@
 
 	<properties>
 		<!-- Gruppennummer bitte hier eintragen! -->
-		<database.project.group>XXX</database.project.group>
+		<database.project.group>049</database.project.group>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.source>1.8</maven.compiler.source>
