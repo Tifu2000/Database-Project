@@ -1,3 +1,0 @@
-timo, melik, sergei
-:)
-:D
