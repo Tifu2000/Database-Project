@@ -67,6 +67,16 @@
 		<servlet-name>onlineLearner_servlet</servlet-name>
 		<url-pattern>/onlineLearner</url-pattern>
 	</servlet-mapping>
+	
+	<servlet>
+		<servlet-name>newEnroll_servlet</servlet-name>
+		<servlet-class>de.unidue.inf.is.newEnrollServlet</servlet-class>
+	</servlet>
+
+	<servlet-mapping>
+		<servlet-name>newEnroll_servlet</servlet-name>
+		<url-pattern>/newEnroll</url-pattern>
+	</servlet-mapping>
 
 	<servlet>
 		<servlet-name>viewMain_servlet</servlet-name>
@@ -75,7 +85,7 @@
 
 	<servlet-mapping>
 		<servlet-name>viewMain_servlet</servlet-name>
-		<url-pattern>/ViewMain</url-pattern>
+		<url-pattern>viewMain</url-pattern>
 	</servlet-mapping>
 
 	<servlet>
