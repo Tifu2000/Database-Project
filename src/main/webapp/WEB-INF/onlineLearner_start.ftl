@@ -11,15 +11,27 @@ body{
    background: #efe4bf none repeat scroll 0 0;
 }
 
-#wrapper{
+#wrapper, #meineKurse, #verfuegbareKurse{
    width:960px;
    margin:0 auto;
-   text-align:left;
+   text-align:center;
    background-color: #fff;
    border-radius: 0 0 10px 10px;
    padding: 20px;
    box-shadow: 1px -2px 14px rgba(0, 0, 0, 0.4);
 }
+
+#meineKurse, #verfuegbareKurse{
+   width:960px;
+   margin:0 auto;
+   text-align:left;
+   background-color: #fff;
+   border-radius: 10px 10px 10px 10px;
+   padding: 20px;
+   box-shadow: 1px -2px 14px rgba(0, 0, 0, 0.4);
+   padding-top: 100px;
+}
+
 
 #header{
  color: #fff;
@@ -40,18 +52,13 @@ body{
 
 <body>
 	<div id="wrapper">
-		<div id="header">
-		<h1> OnlineLearner Website </h1>
-		</div>
-
-		<div id="site">
-		<p>
-			Die Datenbank learner ist ${db2exists}
-		</p>
-			<p id="courseView">
-				Kursübersicht
-			</p>
-		</div>
+    <h1>Online Learner</h1>
 	</div>
+  <div id="meineKurse">
+    <h2>Meine Kurse</h2>
+  </div>
+  <div id="verfuegbareKurse">
+    <h2>Verfügbare Kurse</h2>
+  </div>
 </body>
 </html>

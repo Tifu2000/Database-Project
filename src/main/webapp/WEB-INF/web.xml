@@ -75,7 +75,7 @@
 
 	<servlet-mapping>
 		<servlet-name>viewMain_servlet</servlet-name>
-		<url-pattern>/ViewMain</url-pattern>
+		<url-pattern>viewMain</url-pattern>
 	</servlet-mapping>
 
 
