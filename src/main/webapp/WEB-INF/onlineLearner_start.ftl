@@ -43,11 +43,14 @@ body{
 		<div id="header">
 		<h1> OnlineLearner Website </h1>
 		</div>
-	   
+
 		<div id="site">
 		<p>
 			Die Datenbank learner ist ${db2exists}
 		</p>
+			<p id="courseView">
+				Kursübersicht
+			</p>
 		</div>
 	</div>
 </body>
