@@ -16,7 +16,7 @@ public final class newEnrollServlet extends HttpServlet{
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        request.getRequestDispatcher("newEnroll.ftl").forward(request, response);
+        request.getRequestDispatcher("new_enroll.ftl").forward(request, response);
     }
 
 }

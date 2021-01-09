@@ -75,7 +75,7 @@
 
 	<servlet-mapping>
 		<servlet-name>newEnroll_servlet</servlet-name>
-		<url-pattern>/newEnroll</url-pattern>
+		<url-pattern>/new_enroll</url-pattern>
 	</servlet-mapping>
 
 	<servlet>
