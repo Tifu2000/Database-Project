@@ -7,17 +7,15 @@
 
     <body>
         <hl><b><center>Kurs erstellen</center></b></hl>
-        <form>
+        <form method="Post" action="/new_course">
             <label for="name">Name</label>
-            <input id="name"><br>
+            <input id="name" name="name"><br>
 
             <label for="einschreibeschlüssel">Einschreibeschlüssel</label>
-            <input id="einschreibeschlüssel"><br>
+            <input type="password" id="einschreibeschlüssel"><br>
 
-            <label for="freiePlaetze">Anz. freier Plätze</label>
-                <input type = "text" name = "Stepper">
-                <button type = "submit" name = "plus">+</button>
-                <button type = "submit" name = "minus">-</button>
+                <label for = "anz. freier Plätze"> Anz. freier Plätze </label>
+                <input type="number" id="anz. freier Plätze" name="anz. freier Plätze" min ="1" step ="1" value="0">
                 <br>
 
             <label for="beschreibung">Beschreibung</label>
