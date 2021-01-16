@@ -10,7 +10,6 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.lang.annotation.Repeatable;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -33,6 +32,7 @@ public class ViewMainServlet extends HttpServlet {
         String name = "INVALID NAME";
         int freeSeats = 0;
         String creator = "INVALID CREATOR";
+        int kid = 0;
 
         public String getName() {
             return name;
@@ -58,6 +58,14 @@ public class ViewMainServlet extends HttpServlet {
             this.creator = creator;
         }
 
+        public int getKid() {
+            return kid;
+        }
+
+        public void setKid(int kid) {
+            this.kid = kid;
+        }
+
         @Override
         public String toString() {
             return "Course{" +
@@ -67,10 +75,11 @@ public class ViewMainServlet extends HttpServlet {
                     '}';
         }
 
-        public Course(String name, int freeSeats, String creator) {
+        public Course(String name, int freeSeats, String creator, int kid) {
             this.name = name;
             this.freeSeats = freeSeats;
             this.creator = creator;
+            this.kid = kid;
         }
     }
 
@@ -81,13 +90,13 @@ public class ViewMainServlet extends HttpServlet {
         try (Connection connection = DBUtil.getExternalConnection()) {
             root.clear();
             subscribedCourses.clear();
-            PreparedStatement preparedStatement = connection.prepareStatement("select VISITEDCOURSE.NAME, CREATOR.NAME, VISITEDCOURSE.FREIEPLAETZE from\n" +
+            PreparedStatement preparedStatement = connection.prepareStatement("select VISITEDCOURSE.NAME, CREATOR.NAME, VISITEDCOURSE.FREIEPLAETZE, VISITEDCOURSE.KID from\n" +
                     "(select KID, NAME, BESCHREIBUNGSTEXT, ERSTELLER, FREIEPLAETZE from (select kid as ekid from DBP049.EINSCHREIBEN WHERE BNUMMER = ?)\n" +
                     "inner join DBP049.KURS as visitedCourse on ekid = visitedCourse.KID) as VISITEDCOURSE join DBP049.BENUTZER as CREATOR on ERSTELLER = BNUMMER");
             preparedStatement.setInt(1, userID);
             ResultSet resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
-                Course course = new Course(resultSet.getString(1),resultSet.getInt(3),resultSet.getString(2));
+                Course course = new Course(resultSet.getString(1),resultSet.getInt(3),resultSet.getString(2), resultSet.getInt(4));
                 subscribedCourses.add(course);
                 System.out.println(course.toString());
             }

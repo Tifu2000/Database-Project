@@ -56,7 +56,7 @@
 <div id="meineKurse">
     <h2>Meine Kurse</h2>
     <#list subcourses as c>
-    <p>${c.name} ${c.creator} ${c.freeSeats}</p>
+    <a href="/view_course?id=${c.kid}">${c.name} ${c.creator} ${c.freeSeats}</a>
     </#list>
 </div>
 <div id="verfuegbareKurse">
