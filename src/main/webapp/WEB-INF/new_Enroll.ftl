@@ -3,8 +3,13 @@
     <title>Datenbanken</title>
 </head>
 <body>
+<h2>Informationen</h2>
 
-<h1>Name des Kurses</h1>
+<#list courseInformation as c>
+    <p><h3>${c.name}</h3></p>
+</#list>
+
+
 Bitte den Einschreibeschlüssel für den Kurs eingeben:<br>
 
 
