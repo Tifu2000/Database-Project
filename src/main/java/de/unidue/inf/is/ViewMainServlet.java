@@ -21,11 +21,7 @@ import java.util.Map;
 
 public class ViewMainServlet extends HttpServlet {
 
-    private List subscribedCourses = new ArrayList<Course>();
-
     private Map<String, Object> root = new HashMap<>();
-
-    private Map availableCourses = new HashMap<String, Object>();
 
     public class Course {
 
@@ -84,26 +80,41 @@ public class ViewMainServlet extends HttpServlet {
     }
 
     private void queryDB() {
+        root.clear();
         // TODO: implement jetty sessions and put user id there
         int userID = 1;
         // connection implements auto closable interface
+        List availableCourses = new ArrayList<Course>();
+        List subscribedCourses = new ArrayList<Course>();
         try (Connection connection = DBUtil.getExternalConnection()) {
-            root.clear();
-            subscribedCourses.clear();
             PreparedStatement preparedStatement = connection.prepareStatement("select VISITEDCOURSE.NAME, CREATOR.NAME, VISITEDCOURSE.FREIEPLAETZE, VISITEDCOURSE.KID from\n" +
                     "(select KID, NAME, BESCHREIBUNGSTEXT, ERSTELLER, FREIEPLAETZE from (select kid as ekid from DBP049.EINSCHREIBEN WHERE BNUMMER = ?)\n" +
                     "inner join DBP049.KURS as visitedCourse on ekid = visitedCourse.KID) as VISITEDCOURSE join DBP049.BENUTZER as CREATOR on ERSTELLER = BNUMMER");
             preparedStatement.setInt(1, userID);
             ResultSet resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
-                Course course = new Course(resultSet.getString(1),resultSet.getInt(3),resultSet.getString(2), resultSet.getInt(4));
+                Course course = new Course(resultSet.getString(1), resultSet.getInt(3), resultSet.getString(2), resultSet.getInt(4));
                 subscribedCourses.add(course);
+                System.out.println(course.toString());
+            }
+
+
+            PreparedStatement preparedStatement1 = connection.prepareStatement("select COURSE.KID, COURSE.NAME, COURSE.FREIEPLAETZE, USER.NAME\n" +
+                    "from (select * from DBP049.KURS where KID not in (select KID from DBP049.EINSCHREIBEN where BNUMMER = ?))\n" +
+                    "as COURSE inner join DBP049.BENUTZER as USER on COURSE.ERSTELLER = USER.BNUMMER");
+            preparedStatement1.setInt(1, userID);
+
+            ResultSet resultSet1 = preparedStatement1.executeQuery();
+            while (resultSet1.next()){
+                Course course = new Course(resultSet1.getString(2), resultSet1.getInt(3), resultSet1.getString(4), resultSet1.getInt(1));
+                availableCourses.add(course);
                 System.out.println(course.toString());
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         root.put("subcourses", subscribedCourses);
+        root.put("availcourses", availableCourses);
     }
 
     private void fillTemplate(HttpServletResponse response) {
