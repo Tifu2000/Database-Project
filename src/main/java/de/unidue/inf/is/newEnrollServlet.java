@@ -48,7 +48,7 @@ public class newEnrollServlet extends HttpServlet{
         root.clear();
         courseenrollinfo.clear();
         try (Connection connection = DBUtil.getExternalConnection()) {
-            PreparedStatement psmtm = connection.prepareStatement("SELECT name,freiePlaetze FROM dbp049.kurs where kid = ?");
+            PreparedStatement psmtm = connection.prepareStatement("SELECT name FROM dbp049.kurs where kid = ?");
             psmtm.setInt(1,kursid);
 
             ResultSet rs = psmtm.executeQuery();
@@ -108,6 +108,10 @@ public class newEnrollServlet extends HttpServlet{
 
         //request.getRequestDispatcher("new_Enroll.ftl").forward(request, response);
         int kursid = Integer.parseInt(request.getParameter("id"));
+        //IM MOMENT FUNKTIONIERT NUR ID=3 (Wahrscheinlich da es keine anderen kurse in der Tabelle gibt)
+        //Ein name wird Ausgelassen wenn nichts angegeben wird. Wir wollen vielleicht sowas wie:
+        //"zu dieser ID gibt es keinen Kurs!"
+
         queryDB(kursid);
         fillTemplate(response);
     }
