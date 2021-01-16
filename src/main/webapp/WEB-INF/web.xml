@@ -98,6 +98,17 @@
 		<url-pattern>/new_course</url-pattern>
 	</servlet-mapping>
 
+	<servlet>
+		<servlet-name>new_assignment_servlet</servlet-name>
+		<servlet-class>de.unidue.inf.is.new_assignmentServlet</servlet-class>
+	</servlet>
+	
+	<servlet-mapping>
+		<servlet-name>new_assignment_servlet</servlet-name>
+		<url-pattern>/new_assignment</url-pattern>
+	</servlet-mapping>
+
+
 	<!-- Prevent the visiting of MVC Views from outside the servlet container. 
 		RequestDispatcher.forward/include should and will still work. Removing this 
 		may open security holes! -->

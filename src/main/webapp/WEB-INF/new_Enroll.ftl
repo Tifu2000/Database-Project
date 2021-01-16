@@ -19,8 +19,5 @@ Bitte den Einschreibeschlüssel für den Kurs eingeben:<br>
 </form>
 
 
-
-
-
 </body>
 </html>
