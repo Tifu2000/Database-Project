@@ -26,7 +26,6 @@ public class view_courseServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private Map<String, Object> root = new HashMap<>();
     private List courseInfo = new ArrayList<view_courseServlet.courseinfo>();
-    //Muss noch dynamisch gemacht werden
 
     public class courseinfo{
         public String getName() {
@@ -74,13 +73,12 @@ public class view_courseServlet extends HttpServlet {
         }
     }
 
-    private void queryDB(){
-        int courseid = 3;
+    private void queryDB(int kursid){
         root.clear();
         courseInfo.clear();
         try (Connection connection = DBUtil.getExternalConnection()) {
             PreparedStatement psmtm = connection.prepareStatement("SELECT name, beschreibungstext, freieplaetze, ersteller FROM dbp049.kurs where kid = ?");
-            psmtm.setInt(1,courseid);
+            psmtm.setInt(1,kursid);
 
             ResultSet rs = psmtm.executeQuery();
             while(rs.next()){
@@ -114,7 +112,8 @@ public class view_courseServlet extends HttpServlet {
     @Override
             protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-                queryDB();
+            int kursid = Integer.parseInt(request.getParameter("id"));
+                queryDB(kursid);
                 fillTemplate(response);
     }
 }
