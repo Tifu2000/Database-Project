@@ -64,12 +64,22 @@ public class view_courseServlet extends HttpServlet {
         int freeSeats = 0;
         String creator = "INVALID CREATOR";
         String desc = "";
+        int kursid = 0;
 
-        public courseinfo(String name, int freeSeats, String creator, String desc) {
+        public int getKursid() {
+            return kursid;
+        }
+
+        public void setKursid(int kursid) {
+            this.kursid = kursid;
+        }
+
+        public courseinfo(String name, int freeSeats, String creator, String desc, int kursid) {
             this.name = name;
             this.freeSeats = freeSeats;
             this.creator = creator;
             this.desc = desc;
+            this.kursid = kursid;
         }
     }
 
@@ -82,7 +92,7 @@ public class view_courseServlet extends HttpServlet {
 
             ResultSet rs = psmtm.executeQuery();
             while(rs.next()){
-                courseinfo ci = new courseinfo(rs.getString(1),rs.getInt(3), rs.getString(4),rs.getString(2));
+                courseinfo ci = new courseinfo(rs.getString(1),rs.getInt(3), rs.getString(4),rs.getString(2),kursid);
                 courseInfo.add(ci);
             }
 

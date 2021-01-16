@@ -9,8 +9,8 @@
     Ersteller:${c.creator}<br>
     ${c.desc} <br>
     Anzahl freier Plätze:${c.freeSeats}</p>
+    <a href ="/new_enroll?id=${c.kursid}"> Einschreiben </a>
 </#list>
-<input type="button" id="enroll" name="enroll" value="Einschreiben">
 </body>
 
 </html>
