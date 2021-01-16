@@ -22,11 +22,13 @@ import java.util.Map;
 
 public class ViewMainServlet extends HttpServlet {
 
-    private List subscribedCourses = new ArrayList<Map>();
+    private List subscribedCourses = new ArrayList<Course>();
+
+    private Map<String, Object> root = new HashMap<>();
 
     private Map availableCourses = new HashMap<String, Object>();
 
-    class Course {
+    public class Course {
 
         String name = "INVALID NAME";
         int freeSeats = 0;
@@ -56,8 +58,19 @@ public class ViewMainServlet extends HttpServlet {
             this.creator = creator;
         }
 
-        public Course() {
+        @Override
+        public String toString() {
+            return "Course{" +
+                    "name='" + name + '\'' +
+                    ", freeSeats=" + freeSeats +
+                    ", creator='" + creator + '\'' +
+                    '}';
+        }
 
+        public Course(String name, int freeSeats, String creator) {
+            this.name = name;
+            this.freeSeats = freeSeats;
+            this.creator = creator;
         }
     }
 
@@ -66,6 +79,7 @@ public class ViewMainServlet extends HttpServlet {
         int userID = 1;
         // connection implements auto closable interface
         try (Connection connection = DBUtil.getExternalConnection()) {
+            root.clear();
             subscribedCourses.clear();
             PreparedStatement preparedStatement = connection.prepareStatement("select VISITEDCOURSE.NAME, CREATOR.NAME, VISITEDCOURSE.FREIEPLAETZE from\n" +
                     "(select KID, NAME, BESCHREIBUNGSTEXT, ERSTELLER, FREIEPLAETZE from (select kid as ekid from DBP049.EINSCHREIBEN WHERE BNUMMER = ?)\n" +
@@ -73,16 +87,14 @@ public class ViewMainServlet extends HttpServlet {
             preparedStatement.setInt(1, userID);
             ResultSet resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
-                Map<String, Object> entry = new HashMap<>();
-                entry.put("courseName", resultSet.getString(1));
-                entry.put("creatorName", resultSet.getString(2));
-                entry.put("freeSeats", resultSet.getInt(3));
-                subscribedCourses.add(entry);
-                System.out.println(entry.toString());
+                Course course = new Course(resultSet.getString(1),resultSet.getInt(3),resultSet.getString(2));
+                subscribedCourses.add(course);
+                System.out.println(course.toString());
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
+        root.put("subcourses", subscribedCourses);
     }
 
     private void fillTemplate(HttpServletResponse response) {
@@ -95,7 +107,7 @@ public class ViewMainServlet extends HttpServlet {
 
         /* Merge data-model with template */
         try {
-            template.process(subscribedCourses, response.getWriter());
+            template.process(root, response.getWriter());
         } catch (TemplateException | IOException e) {
             e.printStackTrace();
         }

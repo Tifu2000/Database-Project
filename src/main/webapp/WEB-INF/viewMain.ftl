@@ -55,8 +55,8 @@
 </div>
 <div id="meineKurse">
     <h2>Meine Kurse</h2>
-    <#list course as C>
-    <p>${c.courseName} ${c.creatorname} ${c.freeSeats}</p>
+    <#list subcourses as c>
+    <p>${c.name} ${c.creator} ${c.freeSeats}</p>
     </#list>
 </div>
 <div id="verfuegbareKurse">
