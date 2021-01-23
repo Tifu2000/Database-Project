@@ -143,6 +143,7 @@ public class new_assignmentServlet extends HttpServlet {
             e.printStackTrace();
 
         }
+        response.sendRedirect("/view_course?id="+kursid);
     }
 
 
