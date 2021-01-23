@@ -27,7 +27,7 @@ public class view_courseServlet extends HttpServlet {
     private Map<String, Object> root = new HashMap<>();
     private List courseInfo = new ArrayList<view_courseServlet.courseinfo>();
 
-    public class courseinfo{
+    public class courseinfo {
         public String getName() {
             return name;
         }
@@ -87,6 +87,19 @@ public class view_courseServlet extends HttpServlet {
         root.clear();
         courseInfo.clear();
         try (Connection connection = DBUtil.getExternalConnection()) {
+            PreparedStatement checkIfSubscribed = connection.prepareStatement("select * from (select count(*) as eintrag from (select * from DBP049.EINSCHREIBEN where BNUMMER = 1 and KID = ?))");
+            checkIfSubscribed.setInt(1,kursid);
+            ResultSet subscribedResult = checkIfSubscribed.executeQuery();
+            subscribedResult.next();
+            int countOfSubs = subscribedResult.getInt(1);
+            boolean subscribed = false;
+            if(countOfSubs == 1){
+                subscribed = true;
+            } else {
+                subscribed = false;
+            }
+            System.out.println("is subscribed" + subscribed);
+
             PreparedStatement psmtm = connection.prepareStatement("SELECT name, beschreibungstext, freieplaetze, ersteller FROM dbp049.kurs where kid = ?");
             psmtm.setInt(1,kursid);
 
