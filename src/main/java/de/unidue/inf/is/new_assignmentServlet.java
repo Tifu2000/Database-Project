@@ -117,6 +117,7 @@ public class new_assignmentServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+<<<<<<< HEAD
         int bnummer = 1;
         int kursid = Integer.parseInt(request.getParameter("kursid"));
         int abgabenid = Integer.parseInt(request.getParameter("aid"));
@@ -139,6 +140,8 @@ public class new_assignmentServlet extends HttpServlet {
         }
 
 
+=======
+>>>>>>> 6bf245cf773da32b840790e3fbe6e38e4d93331e
 
     }
 
@@ -146,10 +149,14 @@ public class new_assignmentServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+<<<<<<< HEAD
         int kursid = Integer.parseInt(request.getParameter("kursid"));
         int aufgabenid = Integer.parseInt(request.getParameter("aid"));
         queryDB(kursid,aufgabenid);
         fillTemplate(response);
+=======
+        request.getRequestDispatcher("new_assignment.ftl").forward(request, response);
+>>>>>>> 6bf245cf773da32b840790e3fbe6e38e4d93331e
     }
 
 }
