@@ -22,45 +22,58 @@ import freemarker.template.TemplateException;
 public class newEnrollServlet extends HttpServlet{
     private static final long serialVersionUID = 1L;
     private Map<String, Object> root = new HashMap<>();
-    private List courseenrollinfo = new ArrayList<newEnrollServlet.courseenrollinfo>();
+    private List<CourseEnrollInfo> courseEnrollInfo = new ArrayList<CourseEnrollInfo>();
 
-    public class courseenrollinfo{
+    public class CourseEnrollInfo {
         public String getName() {
             return name;
         }
 
-        public void setName(String name) {
-            this.name = name;
-        }
+        public void setName(String name) { this.name = name; }
+
+        public  String getEinschreibeschluessel(){return einschreibeschluessel;}
+        public  void  setEinschreibeschluessel(String einschreibeschluessel){this.einschreibeschluessel = einschreibeschluessel;}
+
+        public int getFreiePlaetze(){return freiePlaetze;}
+        public void setFreiePlaetze(int freiePlaetze){this.freiePlaetze = freiePlaetze;}
 
 
         String name = "Invalid Name";
+        String einschreibeschluessel = null;
+        int freiePlaetze = 0;
 
-        public courseenrollinfo(String name) {
+        public CourseEnrollInfo(String name, String einschreibeschluessel, int freiePlaetze) {
 
             this.name = name;
+            this.einschreibeschluessel = einschreibeschluessel;
+            this.freiePlaetze = freiePlaetze;
+
         }
+
+
+
     }
 
-    private void queryNameOfKurs(int kursid){
+    private void queryKursData(int kursid){
         root.clear();
-        courseenrollinfo.clear();
+        courseEnrollInfo.clear();
         try (Connection connection = DBUtil.getExternalConnection()) {
-            PreparedStatement psmtm = connection.prepareStatement("SELECT name FROM dbp049.kurs where kid = ?");
+            PreparedStatement psmtm = connection.prepareStatement("SELECT name, einschreibeschlüssel, freiePlaetze FROM dbp049.kurs where kid = ?");
             psmtm.setInt(1,kursid);
 
             ResultSet rs = psmtm.executeQuery();
             while(rs.next()){
-                courseenrollinfo ci = new courseenrollinfo(rs.getString(1));
-                courseenrollinfo.add(ci);
+                CourseEnrollInfo ci = new CourseEnrollInfo(rs.getString(1),rs.getString(2),rs.getInt(3));
+                courseEnrollInfo.add(ci);
             }
-
-
         }catch(Exception e){
             e.printStackTrace();
         }
-        root.put("courseInformation",courseenrollinfo);
+        root.put("courseInformation", courseEnrollInfo);
     }
+
+
+
     private void fillTemplate(HttpServletResponse response) {
         Template template = null;
         try {
@@ -77,6 +90,11 @@ public class newEnrollServlet extends HttpServlet{
         }
     }
 
+    private void queryEinschreibeschluessel(int kursid){
+        root.clear();
+        courseEnrollInfo.clear();
+
+    }
 
     @Override
     protected void doPost(HttpServletRequest request,HttpServletResponse response)
@@ -84,14 +102,28 @@ public class newEnrollServlet extends HttpServlet{
 
         int kursid = Integer.parseInt(request.getParameter("id"));
 
-        queryNameOfKurs(kursid);
+        queryKursData(kursid);
+
+        try {
+            CourseEnrollInfo InfoKursData = courseEnrollInfo.get(0);
+            int KursFreiePlaetze = InfoKursData.getFreiePlaetze();
+            System.out.println("Die Vorlesung ist:" + KursFreiePlaetze);
+            String Kurseinschreibeschluessel = InfoKursData.getEinschreibeschluessel();
+            System.out.println("Das Passwort ist:"+ Kurseinschreibeschluessel);
+
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         String enrollmentKey = request.getParameter("enrollkey");
+
+
         System.out.println("KID Received is:" + kursid);
-
-
-
         System.out.println("POST Request Received with "+ enrollmentKey);
+
+
+
 
         String correctKeyFromServer = "krassesPasswort";
 
@@ -116,7 +148,13 @@ public class newEnrollServlet extends HttpServlet{
         //Ein name wird Ausgelassen wenn nichts angegeben wird. Wir wollen vielleicht sowas wie:
         //"zu dieser ID gibt es keinen Kurs!"
 
-        queryNameOfKurs(kursid);
+
+        /*ToDO:
+        Das Textfeld darf nicht eingeblenden werden, wenn es keinen einschreibeschlüssel gibt
+        wenn freie plätze vorhanden sind, soll es einschreibbar sein
+        wenn man schon eingeschrieben ist, geht es nicht.
+        */
+        queryKursData(kursid);
         fillTemplate(response);
     }
 
