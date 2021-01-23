@@ -13,7 +13,7 @@
 Bitte den Einschreibeschlüssel für den Kurs eingeben:<br>
 
 
-<form method="Post" action="/new_enroll">
+<form method="Post">
     <div>
         <label for="enrollkey">Einschreibeschlüssel:</label>
         <input type="password" id="enrollkey" name="enrollkey"><br>
