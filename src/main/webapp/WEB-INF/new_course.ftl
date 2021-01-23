@@ -12,7 +12,7 @@
             <input id="name" name="name"><br>
 
             <label for="einschreibeschlüssel">Einschreibeschlüssel</label>
-            <input type="password" id="einschreibeschlüssel"><br>
+            <input type="password" id="einschreibeschlüssel" name="einschreibeschlüssel"><br>
 
                 <label for = "anz. freier Plätze"> Anz. freier Plätze </label>
                 <input type="number" id="anz. freier Plätze" name="anz. freier Plätze" min ="1" step ="1" value="0">
