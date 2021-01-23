@@ -7,9 +7,9 @@ Kurs: ${a.kursname} <br>
 Aufgabe: ${a.name}  <br>
 Beschreibung: ${a.desc} <br>
 </#list>
-<form method="Post" action="/new_assignment">
+<form method="Post" action="/new_assignment?kursid=3&aid=8">
     Abgabetext:<br>
-    <input type="text" id="loesung"><br>
+    <input type="text" id="loesung" name="loesung"><br>
     <input type="submit" value="Einreichen">
 </form>
 </body>
