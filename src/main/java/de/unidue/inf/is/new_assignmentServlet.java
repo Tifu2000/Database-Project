@@ -1,6 +1,5 @@
 package de.unidue.inf.is;
 
-import com.sun.org.apache.bcel.internal.generic.RETURN;
 import de.unidue.inf.is.utils.DBUtil;
 import de.unidue.inf.is.utils.Freemarker;
 import freemarker.template.Template;

@@ -21,10 +21,10 @@ import java.util.Map;
 
 public class view_courseServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private Map<String, Object> root = new HashMap<>();
-    private List courseInfo = new ArrayList<view_courseServlet.courseinfo>();
 
-    public class courseinfo {
+    private Map<String, Object> root = new HashMap<>();
+
+    public class CourseInfo {
         public String getName() {
             return name;
         }
@@ -71,7 +71,7 @@ public class view_courseServlet extends HttpServlet {
             this.kursid = kursid;
         }
 
-        public courseinfo(String name, int freeSeats, String creator, String desc, int kursid) {
+        public CourseInfo(String name, int freeSeats, String creator, String desc, int kursid) {
             this.name = name;
             this.freeSeats = freeSeats;
             this.creator = creator;
@@ -143,7 +143,6 @@ public class view_courseServlet extends HttpServlet {
 
     private void queryDB(int kursid) {
         root.clear();
-        courseInfo.clear();
         try (Connection connection = DBUtil.getExternalConnection()) {
             PreparedStatement checkIfSubscribed = connection.prepareStatement("select * from (select count(*) as eintrag from (select * from DBP049.EINSCHREIBEN where BNUMMER = 1 and KID = ?))");
             checkIfSubscribed.setInt(1, kursid);
@@ -190,16 +189,18 @@ public class view_courseServlet extends HttpServlet {
             psmtm.setInt(1, kursid);
 
             ResultSet rs = psmtm.executeQuery();
+            CourseInfo ci = null;
             while (rs.next()) {
-                courseinfo ci = new courseinfo(rs.getString(1), rs.getInt(3), rs.getString(4), rs.getString(2), kursid);
-                courseInfo.add(ci);
+                ci = new CourseInfo(rs.getString(1), rs.getInt(3), rs.getString(4), rs.getString(2), kursid);
             }
-
+            if(ci != null){
+                root.put("courseInfo", ci);
+            }
 
         } catch (Exception e) {
             e.printStackTrace();
         }
-        root.put("courseInformation", courseInfo);
+
     }
 
     private void fillTemplate(HttpServletResponse response) {
