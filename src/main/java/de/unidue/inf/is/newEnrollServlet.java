@@ -104,6 +104,8 @@ public class newEnrollServlet extends HttpServlet{
 
         queryKursData(kursid);
 
+        String enrollmentKey = request.getParameter("enrollkey");
+
         try {
             CourseEnrollInfo InfoKursData = courseEnrollInfo.get(0);
             int KursFreiePlaetze = InfoKursData.getFreiePlaetze();
@@ -111,12 +113,11 @@ public class newEnrollServlet extends HttpServlet{
             String Kurseinschreibeschluessel = InfoKursData.getEinschreibeschluessel();
             System.out.println("Das Passwort ist:"+ Kurseinschreibeschluessel);
 
-
         } catch (Exception e) {
             e.printStackTrace();
         }
 
-        String enrollmentKey = request.getParameter("enrollkey");
+
 
 
         System.out.println("KID Received is:" + kursid);
