@@ -7,6 +7,7 @@
 
 <#list courseInformation as c>
     <p><h3>${c.name}</h3></p>
+    <p><h3>${c.freiePlaetze}</h3></p>
 </#list>
 
 
