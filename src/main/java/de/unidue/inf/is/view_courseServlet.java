@@ -99,6 +99,7 @@ public class view_courseServlet extends HttpServlet {
                 subscribed = false;
             }
             System.out.println("is subscribed" + subscribed);
+            root.put("subscribed",subscribed);
 
             PreparedStatement psmtm = connection.prepareStatement("SELECT name, beschreibungstext, freieplaetze, ersteller FROM dbp049.kurs where kid = ?");
             psmtm.setInt(1,kursid);
