@@ -6,10 +6,10 @@
 Kurs: ${a.kursname} <br>
 Aufgabe: ${a.name}  <br>
 Beschreibung: ${a.desc} <br>
-</#list>
-<form method="Post" action="/new_assignment">
+<form method="Get" action="/view_course?id=${a.kursid}">
+    </#list>
     Abgabetext:<br>
-    <input type="text" id="loesung"><br>
+    <input type="text" id="loesung" name="loesung"><br>
     <input type="submit" value="Einreichen">
 </form>
 </body>
