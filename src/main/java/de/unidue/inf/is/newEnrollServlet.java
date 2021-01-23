@@ -14,8 +14,6 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import de.unidue.inf.is.domain.User;
-import de.unidue.inf.is.stores.UserStore;
 import de.unidue.inf.is.utils.DBUtil;
 import de.unidue.inf.is.utils.Freemarker;
 import freemarker.template.Template;
@@ -44,7 +42,7 @@ public class newEnrollServlet extends HttpServlet{
         }
     }
 
-    private void queryDB(int kursid){
+    private void queryNameOfKurs(int kursid){
         root.clear();
         courseenrollinfo.clear();
         try (Connection connection = DBUtil.getExternalConnection()) {
@@ -83,36 +81,42 @@ public class newEnrollServlet extends HttpServlet{
     @Override
     protected void doPost(HttpServletRequest request,HttpServletResponse response)
             throws ServletException, IOException{
+
+        int kursid = Integer.parseInt(request.getParameter("id"));
+
+        queryNameOfKurs(kursid);
+
         String enrollmentKey = request.getParameter("enrollkey");
+        System.out.println("KID Received is:" + kursid);
+
+
 
         System.out.println("POST Request Received with "+ enrollmentKey);
 
         String correctKeyFromServer = "krassesPasswort";
 
+        /*
         StringBuilder error = new StringBuilder();
         error.append("Your Enrollment Key Is not correct");
+        * */
 
         if(enrollmentKey.equals(correctKeyFromServer)){
             //request.setAttribute("error","Your Enrollment Key Is not correct");
-            doGet(request,response);
-        } else{
 
-            doGet(request,response);
         }
-
+        doGet(request, response);
 
     }
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
         //request.getRequestDispatcher("new_Enroll.ftl").forward(request, response);
         int kursid = Integer.parseInt(request.getParameter("id"));
         //IM MOMENT FUNKTIONIERT NUR ID=3 (Wahrscheinlich da es keine anderen kurse in der Tabelle gibt)
         //Ein name wird Ausgelassen wenn nichts angegeben wird. Wir wollen vielleicht sowas wie:
         //"zu dieser ID gibt es keinen Kurs!"
 
-        queryDB(kursid);
+        queryNameOfKurs(kursid);
         fillTemplate(response);
     }
 
