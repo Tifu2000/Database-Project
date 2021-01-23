@@ -23,11 +23,20 @@
 
         #meineKurse, #verfuegbareKurse{
             width:960px;
-            margin:10 auto;
+            margin: 10px auto;
             text-align:left;
             background-color: #fff;
             border-radius: 10px 10px 10px 10px;
             padding: 20px;
+            box-shadow: 1px -2px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        .course {
+            width: 920px;
+            height: 100px;
+            margin: 20px;
+            background-color: #fff;
+            border-radius: 10px 10px 10px 10px;
             box-shadow: 1px -2px 14px rgba(0, 0, 0, 0.4);
         }
 
@@ -55,17 +64,26 @@
 </div>
 <div id="meineKurse">
     <h2>Meine Kurse</h2>
+    <p></p>
     <#list subcourses as c>
-    <a href="/view_course?id=${c.kid}">${c.name} ${c.creator} ${c.freeSeats}</a>
+        <div class="course">
+            <a href="/view_course?id=${c.kid}">${c.name}    Ersteller: ${c.creator}     freie Plätze: ${c.freeSeats}</a>
+        </div>
     <div></div>
     </#list>
 </div>
 <div id="verfuegbareKurse">
     <h2>Verfügbare Kurse</h2>
     <#list availcourses as c>
-    <a href="/view_course?id=${c.kid}">${c.name} ${c.creator} ${c.freeSeats}</a>
+    <p></p>
+        <div class="course">
+            <a href="/view_course?id=${c.kid}">${c.name}    Ersteller: ${c.creator}     freie Plätze: ${c.freeSeats}</a>
+        </div>
     <div></div>
     </#list>
+</div>
+<div id="createCourse">
+    <a href="/new_course">Kurs erstellen</a>
 </div>
 </body>
 </html>
