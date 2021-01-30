@@ -152,6 +152,7 @@ public class new_assignmentServlet extends HttpServlet {
             throws ServletException, IOException {
             int kursid = Integer.parseInt(request.getParameter("kursid"));
             int aufgabenid = Integer.parseInt(request.getParameter("aid"));
+            aufgabenid++;
             queryDB(kursid, aufgabenid);
             fillTemplate(response);
         }
