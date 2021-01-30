@@ -10,6 +10,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.rmi.activation.ActivationID;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -229,14 +231,51 @@ public class view_courseServlet extends HttpServlet {
             throws ServletException, IOException {
         try(Connection con = DBUtil.getExternalConnection()){
             int benutzerid = 1;
+            int erstellerid = -1;
+            int aid = -1;
             int kursid = Integer.parseInt(request.getParameter("id"));
-            PreparedStatement psmtm1 = con.prepareStatement("SELECT ersteller FROM dbp049.kurs WHERE kursid = ?");
+            PreparedStatement psmtm1 = con.prepareStatement("SELECT ersteller FROM dbp049.kurs WHERE kid = ?");
             psmtm1.setInt(1,kursid);
             ResultSet rs = psmtm1.executeQuery();
-            int erstellerid = rs.getInt(1);
+            while (rs.next()) {
+                erstellerid = rs.getInt(1);
+            }
             System.out.println(erstellerid);
             if(erstellerid == benutzerid){
-                PreparedStatement psmtm2 = con.prepareStatement("DELETE FROM abgabe ");
+                //Aid vorher rausnehmen
+                PreparedStatement psmtm0 = con.prepareStatement("SELECT aid FROM dbp049.einreichen WHERE kid = ?");
+                psmtm0.setInt(1, kursid);
+                ResultSet Aid = psmtm0.executeQuery();
+                while (Aid.next()){
+                    aid = Aid.getInt(1);
+                }
+                //Einträge aus einreichen löschen
+                PreparedStatement psmtm = con.prepareStatement("DELETE FROM dbp049.einreichen WHERE kid = ?");
+                psmtm.setInt(1,kursid);
+                psmtm.executeUpdate();
+                //Einträge aus Abgabe löschen
+                PreparedStatement psmtm2 = con.prepareStatement("DELETE FROM dbp049.abgabe WHERE aid = ?");
+                psmtm2.setInt(1,aid);
+                psmtm2.executeUpdate();
+                //Einträge aus Aufgabe löschen
+                PreparedStatement psmtm3 = con.prepareStatement("DELETE FROM dbp049.aufgabe WHERE kid = ?");
+                psmtm3.setInt(1,kursid);
+                psmtm3.executeUpdate();
+                //Einträge aus Einschreiben löschen
+                PreparedStatement psmtm4 = con.prepareStatement("DELETE FROM dbp049.einschreiben WHERE kid = ?");
+                psmtm4.setInt(1,kursid);
+                psmtm4.executeUpdate();
+                //Eintrag aus Kurs löschen
+                PreparedStatement psmtm5 = con.prepareStatement("DELETE FROM dbp049.kurs WHERE kid = ?");
+                psmtm5.setInt(1,kursid);
+                psmtm5.executeUpdate();
+                //Zurück zu viewMain schicken
+                response.sendRedirect("/viewMain");
+            }else{
+                PrintWriter pw;
+                response.setContentType("text/html");
+                pw = response.getWriter();
+                pw.println("Du kannst den Kurs nicht löschen, da du nicht der Ersteller bist");
             }
 
 

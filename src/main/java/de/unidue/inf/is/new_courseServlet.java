@@ -43,17 +43,19 @@ public class new_courseServlet extends HttpServlet {
         String einschreibeschluessel = request.getParameter("einschreibeschlüssel");
         int anzahl = Integer.parseInt(request.getParameter("anz. freier Plätze"));
         String beschreibung = request.getParameter("beschreibung");
+        int benutzerid = 1;
 
         try{
             DBUtil.getExternalConnection();
             Connection con = createConnection();
 
             PreparedStatement pstmt = con.prepareStatement("INSERT INTO kurs(name,beschreibungstext,einschreibeschlüssel,freiePlaetze,ersteller) " +
-                    "VALUES (?,?, ?, ?, '2') ");
+                    "VALUES (?,?, ?, ?, ?) ");
             pstmt.setString(1,kname);
             pstmt.setString(2,beschreibung);
             pstmt.setString(3,einschreibeschluessel);
             pstmt.setInt(4,anzahl);
+            pstmt.setInt(5,benutzerid);
 
             int check = pstmt.executeUpdate();
 
