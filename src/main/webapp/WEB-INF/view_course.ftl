@@ -13,7 +13,9 @@ Anzahl freier Plätze:${courseInfo.freeSeats}</p>
     <a href="/new_enroll?id=${courseInfo.kursid}"> Einschreiben </a>
 </#if>
 <#if subscribed>
+    <form method="post">
     <input type="submit" value="Kurs löschen">
+        </form>
     <h2>Liste der Aufgaben</h2>
     <#list taskInfo as t>
         <a href="/new_assignment?kursid=${courseInfo.kursid}&anummer=${t.anummer}">${t.name}</a>
