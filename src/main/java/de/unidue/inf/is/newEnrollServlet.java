@@ -31,31 +31,31 @@ public class newEnrollServlet extends HttpServlet{
 
         public void setName(String name) { this.name = name; }
 
-        public  String getEinschreibeschluessel(){return einschreibeschluessel;}
-        public  void  setEinschreibeschluessel(String einschreibeschluessel){this.einschreibeschluessel = einschreibeschluessel;}
+        public  String getEinschreibeSchluessel(){return einschreibeSchluessel;}
+        public  void setEinschreibeSchluessel(String einschreibeSchluessel){this.einschreibeSchluessel = einschreibeSchluessel;}
 
         public int getFreiePlaetze(){return freiePlaetze;}
         public void setFreiePlaetze(int freiePlaetze){this.freiePlaetze = freiePlaetze;}
 
+        public boolean getEinschreibeSchluesselBool(){ return einschreibeSchluesselBool;}
+        public void setEinschreibeSchluesselBool(boolean einschreibeSchluesselBool){ this.einschreibeSchluesselBool = einschreibeSchluesselBool;}
 
         String name = "Invalid Name";
-        String einschreibeschluessel = "";
+        String einschreibeSchluessel = "";
+        boolean einschreibeSchluesselBool = false;
         int freiePlaetze = 0;
 
-        public CourseEnrollInfo(String name, String einschreibeschluessel, int freiePlaetze) {
+        public CourseEnrollInfo(String name, String einschreibeSchluessel, int freiePlaetze) {
 
-            System.out.println(einschreibeschluessel);
             this.name = name;
-            if(einschreibeschluessel!=null){
-                this.einschreibeschluessel = einschreibeschluessel;
+            if(einschreibeSchluessel !=null){
+                this.einschreibeSchluessel = einschreibeSchluessel;
+                this.einschreibeSchluesselBool = true;
             }
 
             this.freiePlaetze = freiePlaetze;
 
         }
-
-
-
     }
 
     private void queryKursData(int kursid){
@@ -76,6 +76,32 @@ public class newEnrollServlet extends HttpServlet{
         root.put("courseInformation", courseEnrollInfo);
     }
 
+    private void updateEinschreiben(int kursid,int bnummer){
+        root.clear();
+        courseEnrollInfo.clear();
+
+        try(Connection connection = DBUtil.getExternalConnection()){
+            PreparedStatement psmtmUpdateKurs = connection.prepareStatement("UPDATE dbp049.kurs SET freiePlaetze = freiePlaetze -1 WHERE kid = ?");
+            psmtmUpdateKurs.setInt(1, kursid);
+
+            int checkUpdateKurs = psmtmUpdateKurs.executeUpdate();
+            if(checkUpdateKurs==1){
+                System.out.println("FreiePlaetze vom Kurs aktualisiert!");
+            }
+
+            PreparedStatement psmtmInsertEinschreiben = connection.prepareStatement("INSERT INTO dbp049.einschreiben(bnummer,kid) VALUES (?,?) ");
+            psmtmInsertEinschreiben.setInt(1, bnummer);
+            psmtmInsertEinschreiben.setInt(2, kursid);
+
+            int checkInsertEinschreiben = psmtmInsertEinschreiben.executeUpdate();
+            if(checkInsertEinschreiben==1){
+                System.out.println("Person wurde eingetragen!");
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+
+    }
 
 
     private void fillTemplate(HttpServletResponse response) {
@@ -94,11 +120,7 @@ public class newEnrollServlet extends HttpServlet{
         }
     }
 
-    private void queryEinschreibeschluessel(int kursid){
-        root.clear();
-        courseEnrollInfo.clear();
 
-    }
 
     @Override
     protected void doPost(HttpServletRequest request,HttpServletResponse response)
@@ -106,41 +128,50 @@ public class newEnrollServlet extends HttpServlet{
 
         int kursid = Integer.parseInt(request.getParameter("id"));
 
+
+        String enrollmentKey = "";
+        if(request.getParameterMap().containsKey("enrollkey")){
+            enrollmentKey = request.getParameter("enrollkey");
+        }
+
         queryKursData(kursid);
-
-        String enrollmentKey = request.getParameter("enrollkey");
-
+        int KursFreiePlaetze = 0;
+        String Kurseinschreibeschluessel = "";
         try {
             CourseEnrollInfo InfoKursData = courseEnrollInfo.get(0);
-            int KursFreiePlaetze = InfoKursData.getFreiePlaetze();
+            KursFreiePlaetze = InfoKursData.getFreiePlaetze();
             System.out.println("Die Vorlesung ist:" + KursFreiePlaetze);
-            String Kurseinschreibeschluessel = InfoKursData.getEinschreibeschluessel();
+            Kurseinschreibeschluessel = InfoKursData.getEinschreibeSchluessel();
             System.out.println("Das Passwort ist:"+ Kurseinschreibeschluessel);
 
         } catch (Exception e) {
             e.printStackTrace();
         }
-
-
-
-
         System.out.println("KID Received is:" + kursid);
         System.out.println("POST Request Received with "+ enrollmentKey);
 
-
-
-
-        String correctKeyFromServer = "krassesPasswort";
+        try{
+            if(KursFreiePlaetze > 0){
+                if (enrollmentKey.equals(Kurseinschreibeschluessel)){
+                    //muss noch getestet werden ob to person schon drin ist.
+                    updateEinschreiben(kursid,1);
+                }else{
+                    //Error Einschreibeschlüssel falsch
+                    System.out.println("Falscher EinschreibeSchlüssel");
+                }
+            }else{
+                //Error nicht genug Plätze
+                System.out.println("nicht genug Plätze");
+            }
+        } catch (Exception e){
+            e.printStackTrace();
+        }
 
         /*
         StringBuilder error = new StringBuilder();
         error.append("Your Enrollment Key Is not correct");
         * */
 
-        if(enrollmentKey.equals(correctKeyFromServer)){
-            //request.setAttribute("error","Your Enrollment Key Is not correct");
-
-        }
         doGet(request, response);
 
     }
@@ -155,7 +186,7 @@ public class newEnrollServlet extends HttpServlet{
 
 
         /*ToDO:
-        Das Textfeld darf nicht eingeblenden werden, wenn es keinen einschreibeschlüssel gibt
+        +Das Textfeld darf nicht eingeblenden werden, wenn es keinen einschreibeschlüssel gibt
         wenn freie plätze vorhanden sind, soll es einschreibbar sein
         wenn man schon eingeschrieben ist, geht es nicht.
         */

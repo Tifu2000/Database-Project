@@ -13,18 +13,17 @@
 
 
     <form method="Post">
-
-        <#if c.einschreibeschluessel == "">
-            <div>
-                Es gibt keinen Einschreibeschlüssel <br>
-            </div>
-
-            <#else>
+        <#if c.einschreibeSchluesselBool>
                 <div>
                     Bitte den Einschreibeschlüssel für den Kurs eingeben:<br>
                     <label for="enrollkey">Einschreibeschlüssel:</label>
                     <input type="password" id="enrollkey" name="enrollkey"><br>
                 </div>
+        <#else>
+                <div>
+                    Es gibt keinen Einschreibeschlüssel <br>
+                </div>
+
         </#if>
 
         <div>
