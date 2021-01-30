@@ -39,13 +39,17 @@ public class newEnrollServlet extends HttpServlet{
 
 
         String name = "Invalid Name";
-        String einschreibeschluessel = null;
+        String einschreibeschluessel = "";
         int freiePlaetze = 0;
 
         public CourseEnrollInfo(String name, String einschreibeschluessel, int freiePlaetze) {
 
+            System.out.println(einschreibeschluessel);
             this.name = name;
-            this.einschreibeschluessel = einschreibeschluessel;
+            if(einschreibeschluessel!=null){
+                this.einschreibeschluessel = einschreibeschluessel;
+            }
+
             this.freiePlaetze = freiePlaetze;
 
         }
