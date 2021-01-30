@@ -171,13 +171,17 @@ public class view_courseServlet extends HttpServlet {
                         "left join\n" +
                         "DBP049.ABGABE as fix on partOne.AID = fix.AID) as partTwo\n" +
                         "left join\n" +
-                        "(select AID, NOTE from DBP049.BEWERTEN where BNUMMER = ?) as bewerteteAbgaben\n" +
-                        "on partTwo.AID = bewerteteAbgaben.AID");
+                        "(select AID, NOTE from DBP049.BEWERTEN) as bewerteteAbgaben\n" +
+                        "on partTwo.AID = bewerteteAbgaben.AID ORDER BY partTwo.ANUMMER" +
+                        "");
+                // GEADDED: ORDER BY partTwo.ANUMMER
+                //AVG noch machen
+
 
                 getCourseData.setInt(1,kursid);
                 getCourseData.setInt(2, kursid);
                 getCourseData.setInt(3, 1);
-                getCourseData.setInt(4,1);
+                //getCourseData.setInt(4,1);
 
                 ResultSet resultSet = getCourseData.executeQuery();
                 List<TaskInfo> taskInfoList = new ArrayList<>();

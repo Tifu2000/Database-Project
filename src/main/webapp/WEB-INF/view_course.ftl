@@ -22,7 +22,7 @@ Anzahl freier Plätze:${courseInfo.freeSeats}</p>
         <p>${t.abgabetext}</p>
         <p>
             <#if t.note == 0>Noch keine Bewertung</#if>
-            <#if t.note gt 0>${t.note}</#if>
+            <#if t.note != 0>${t.note}</#if>
         </p>
     </#list>
 </#if>

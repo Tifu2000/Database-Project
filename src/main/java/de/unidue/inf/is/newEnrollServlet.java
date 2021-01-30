@@ -49,7 +49,7 @@ public class newEnrollServlet extends HttpServlet{
         public CourseEnrollInfo(String name, String einschreibeSchluessel, int freiePlaetze) {
 
             this.name = name;
-            if(einschreibeSchluessel !=null){
+            if(einschreibeSchluessel != null && !einschreibeSchluessel.equals("")){
                 this.einschreibeSchluessel = einschreibeSchluessel;
                 this.einschreibeSchluesselBool = true;
             }
@@ -176,6 +176,8 @@ public class newEnrollServlet extends HttpServlet{
             System.out.println("Die Vorlesung ist:" + KursFreiePlaetze);
             Kurseinschreibeschluessel = InfoKursData.getEinschreibeSchluessel();
             System.out.println("Das Passwort ist:"+ Kurseinschreibeschluessel);
+
+
         } catch (Exception e) {
             e.printStackTrace();
         }
