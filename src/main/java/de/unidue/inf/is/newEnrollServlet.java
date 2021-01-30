@@ -40,6 +40,7 @@ public class newEnrollServlet extends HttpServlet{
         public boolean getEinschreibeSchluesselBool(){ return einschreibeSchluesselBool;}
         public void setEinschreibeSchluesselBool(boolean einschreibeSchluesselBool){ this.einschreibeSchluesselBool = einschreibeSchluesselBool;}
 
+
         String name = "Invalid Name";
         String einschreibeSchluessel = "";
         boolean einschreibeSchluesselBool = false;
@@ -64,16 +65,47 @@ public class newEnrollServlet extends HttpServlet{
         try (Connection connection = DBUtil.getExternalConnection()) {
             PreparedStatement psmtm = connection.prepareStatement("SELECT name, einschreibeschlüssel, freiePlaetze FROM dbp049.kurs where kid = ?");
             psmtm.setInt(1,kursid);
-
             ResultSet rs = psmtm.executeQuery();
+
+
             while(rs.next()){
                 CourseEnrollInfo ci = new CourseEnrollInfo(rs.getString(1),rs.getString(2),rs.getInt(3));
                 courseEnrollInfo.add(ci);
             }
+
+
         }catch(Exception e){
             e.printStackTrace();
         }
         root.put("courseInformation", courseEnrollInfo);
+    }
+
+    private boolean queryIsEnrolled(int kursid, int bnummer){
+
+        try (Connection connection = DBUtil.getExternalConnection()) {
+            PreparedStatement psmtmIsEnrolled = connection.prepareStatement("SELECT COUNT(1) FROM dbp049.einschreiben WHERE bnummer = ? AND kid = ?");
+            psmtmIsEnrolled.setInt(1,bnummer);
+            psmtmIsEnrolled.setInt(2,kursid);
+            ResultSet rsIsEnrolled = psmtmIsEnrolled.executeQuery();
+
+            //Sets the Boolean if the count is != 0 he is already enrolled
+            boolean isEnrolledBool = false;
+            while (rsIsEnrolled.next()){
+                if(rsIsEnrolled.getInt(1)!=0){
+                    isEnrolledBool = true;
+                }
+            }
+
+            return isEnrolledBool;
+
+        } catch (Exception e){
+            e.printStackTrace();
+        }
+
+        //If there is a problem just say that the person is already enrolled
+        return true;
+
+
     }
 
     private void updateEinschreiben(int kursid,int bnummer){
@@ -95,6 +127,7 @@ public class newEnrollServlet extends HttpServlet{
 
             int checkInsertEinschreiben = psmtmInsertEinschreiben.executeUpdate();
             if(checkInsertEinschreiben==1){
+                //No problems
                 System.out.println("Person wurde eingetragen!");
             }
         }catch (Exception e){
@@ -143,7 +176,6 @@ public class newEnrollServlet extends HttpServlet{
             System.out.println("Die Vorlesung ist:" + KursFreiePlaetze);
             Kurseinschreibeschluessel = InfoKursData.getEinschreibeSchluessel();
             System.out.println("Das Passwort ist:"+ Kurseinschreibeschluessel);
-
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -154,7 +186,13 @@ public class newEnrollServlet extends HttpServlet{
             if(KursFreiePlaetze > 0){
                 if (enrollmentKey.equals(Kurseinschreibeschluessel)){
                     //muss noch getestet werden ob to person schon drin ist.
-                    updateEinschreiben(kursid,1);
+                    if(!queryIsEnrolled(kursid,1)){
+                        updateEinschreiben(kursid,1);
+                    }else{
+                        //Error Nutzer ist schon eingeschrieben
+                        System.out.println("Nutzer ist schon eingeschrieben!");
+                    }
+
                 }else{
                     //Error Einschreibeschlüssel falsch
                     System.out.println("Falscher EinschreibeSchlüssel");
@@ -180,15 +218,15 @@ public class newEnrollServlet extends HttpServlet{
             throws ServletException, IOException {
         //request.getRequestDispatcher("new_Enroll.ftl").forward(request, response);
         int kursid = Integer.parseInt(request.getParameter("id"));
-        //IM MOMENT FUNKTIONIERT NUR ID=3 (Wahrscheinlich da es keine anderen kurse in der Tabelle gibt)
-        //Ein name wird Ausgelassen wenn nichts angegeben wird. Wir wollen vielleicht sowas wie:
-        //"zu dieser ID gibt es keinen Kurs!"
+
 
 
         /*ToDO:
-        +Das Textfeld darf nicht eingeblenden werden, wenn es keinen einschreibeschlüssel gibt
-        wenn freie plätze vorhanden sind, soll es einschreibbar sein
-        wenn man schon eingeschrieben ist, geht es nicht.
+        //Ein name wird Ausgelassen wenn nichts angegeben wird. Wir wollen vielleicht sowas wie:
+        //"zu dieser ID gibt es keinen Kurs!"
+
+        Die error dem Nutzer ausgeben!!
+
         */
         queryKursData(kursid);
         fillTemplate(response);
