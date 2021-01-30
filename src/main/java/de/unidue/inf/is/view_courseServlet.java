@@ -220,6 +220,26 @@ public class view_courseServlet extends HttpServlet {
     }
 
     @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        try(Connection con = DBUtil.getExternalConnection()){
+            int benutzerid = 1;
+            int kursid = Integer.parseInt(request.getParameter("id"));
+            PreparedStatement psmtm1 = con.prepareStatement("SELECT ersteller FROM dbp049.kurs WHERE kursid = ?");
+            psmtm1.setInt(1,kursid);
+            ResultSet rs = psmtm1.executeQuery();
+            int erstellerid = rs.getInt(1);
+            System.out.println(erstellerid);
+            if(erstellerid == benutzerid){
+                PreparedStatement psmtm2 = con.prepareStatement("DELETE FROM abgabe ");
+            }
+
+
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+    }
+
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         int kursid = Integer.parseInt(request.getParameter("id"));

@@ -116,8 +116,8 @@ public class new_assignmentServlet extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+        protected void doPost(HttpServletRequest request, HttpServletResponse response)
+                throws ServletException, IOException {
         int bnummer = 1;
         int kursid = Integer.parseInt(request.getParameter("kursid"));
         int aufgabenid = Integer.parseInt(request.getParameter("aid"));
@@ -151,7 +151,7 @@ public class new_assignmentServlet extends HttpServlet {
         protected void doGet (HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
             int kursid = Integer.parseInt(request.getParameter("kursid"));
-            int aufgabenid = Integer.parseInt(request.getParameter("aid"));
+            int aufgabenid = Integer.parseInt(request.getParameter("anummer"));
             aufgabenid++;
             queryDB(kursid, aufgabenid);
             fillTemplate(response);
