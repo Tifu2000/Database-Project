@@ -84,11 +84,11 @@ public class view_courseServlet extends HttpServlet {
 
         private int anummer;
 
-        private String name;
+        private String name = "";
 
         private int aid;
 
-        private String abgabetext;
+        private String abgabetext = "";
 
         private int note;
 
@@ -171,6 +171,7 @@ public class view_courseServlet extends HttpServlet {
                         "left join\n" +
                         "(select AID, NOTE from DBP049.BEWERTEN where BNUMMER = ?) as bewerteteAbgaben\n" +
                         "on partTwo.AID = bewerteteAbgaben.AID");
+
                 getCourseData.setInt(1,kursid);
                 getCourseData.setInt(2, kursid);
                 getCourseData.setInt(3, 1);
@@ -180,6 +181,10 @@ public class view_courseServlet extends HttpServlet {
                 List<TaskInfo> taskInfoList = new ArrayList<>();
                 while (resultSet.next()) {
                     TaskInfo taskInfo = new TaskInfo(resultSet.getInt(1), resultSet.getString(2), resultSet.getInt(3), resultSet.getString(4), resultSet.getInt(5));
+                    if(taskInfo.abgabetext == null)
+                        taskInfo.abgabetext = "";
+                    if(taskInfo.name == null)
+                        taskInfo.name = "";
                     taskInfoList.add(taskInfo);
                 }
                 root.put("taskInfo",taskInfoList);

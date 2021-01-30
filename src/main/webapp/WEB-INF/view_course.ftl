@@ -15,7 +15,7 @@ Anzahl freier Plätze:${courseInfo.freeSeats}</p>
 <#if subscribed>
     <h2>Liste der Aufgaben</h2>
     <#list taskInfo as t>
-        <a href="/new_assignment?kursid=${courseInfo.kursid}&aid=${t.aid}">${t.name}</a>
+        <a href="/new_assignment?kursid=${courseInfo.kursid}&anummer=${t.anummer}">${t.name}</a>
         <p>${t.abgabetext}</p>
         <p>
             <#if t.note == 0>Noch keine Bewertung</#if>
