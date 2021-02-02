@@ -27,7 +27,7 @@
         </#if>
 
         <div>
-            <input type="submit" value="Submit">
+            <input type="submit" value="Einschreiben">
         </div>
     </form>
 
