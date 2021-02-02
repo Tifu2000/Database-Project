@@ -10,6 +10,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -198,24 +199,33 @@ public class newEnrollServlet extends HttpServlet {
         System.out.println("POST Request Received with " + enrollmentKey);
 
         try {
+            PrintWriter pw;
+            response.setContentType("text/html");
+            pw = response.getWriter();
             if (KursFreiePlaetze > 0) {
                 if (enrollmentKey.equals(Kurseinschreibeschluessel)) {
                     //muss noch getestet werden ob to person schon drin ist.
                     if (!queryIsEnrolled(kursid, 1)) {
                         updateEinschreiben(kursid, 1);
+                        pw.println("Es verlief alles ohne Probleme!");
                     } else {
                         //Error Nutzer ist schon eingeschrieben
+                        pw.println("ERROR: Sie sind schon eingeschrieben!");
                         System.out.println("Nutzer ist schon eingeschrieben!");
                     }
 
                 } else {
                     //Error Einschreibeschlüssel falsch
+                    //request.setAttribute("errormsg","Falscher EinschreibeSchlüssel");
+                    pw.println("ERROR: Falscher EinschreibeSchlüssel!");
                     System.out.println("Falscher EinschreibeSchlüssel");
                 }
             } else {
                 //Error nicht genug Plätze
+                pw.println("ERROR: Es ist leider nicht genug Platz im Kurs vorhanden!");
                 System.out.println("nicht genug Plätze");
             }
+            pw.close();
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -225,7 +235,7 @@ public class newEnrollServlet extends HttpServlet {
         error.append("Your Enrollment Key Is not correct");
         * */
 
-        doGet(request, response);
+        //doGet(request, response);
 
     }
 
@@ -242,10 +252,12 @@ public class newEnrollServlet extends HttpServlet {
         //"zu dieser ID gibt es keinen Kurs!"
 
         Die error dem Nutzer ausgeben!!
-
+        <#if errormsg><p>${errormsg}</p></#if>
         */
         queryKursData(kursid);
+        //request.setAttribute("errormsg","Falscher EinschreibeSchlüssel");
         fillTemplate(response);
+
     }
 
 }
