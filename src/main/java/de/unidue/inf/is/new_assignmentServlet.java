@@ -130,44 +130,46 @@ public class new_assignmentServlet extends HttpServlet {
             pw = response.getWriter();
             pw.write("Du hast keine Lösung eingegeben");
             pw.close();
-        }
-        int aid = 0;
-        int exists = 2;
-        try (Connection con = DBUtil.getExternalConnection()) {
-            PreparedStatement checkifExists = con.prepareStatement("SELECT COUNT(1) FROM dbp049.einreichen WHERE bnummer = ? AND anummer = ? AND kid = ?");
-            checkifExists.setInt(1,bnummer);
-            checkifExists.setInt(2,aufgabenid);
-            checkifExists.setInt(3,kursid);
-            ResultSet itExists = checkifExists.executeQuery();
-            while (itExists.next()) {
-                exists = itExists.getInt(1);
-            }
-            if(exists == 0) {
-                PreparedStatement psmtm = con.prepareStatement("SELECT aid FROM FINAL TABLE (INSERT INTO dbp049.abgabe(abgabetext) VALUES(?))");
-                psmtm.setString(1, loesung);
-                ResultSet aiden = psmtm.executeQuery();
-                while (aiden.next()) {
-                    aid = aiden.getInt(1);
+        }else {
+            int aid = 0;
+            int exists = 2;
+            try (Connection con = DBUtil.getExternalConnection()) {
+                PreparedStatement checkifExists = con.prepareStatement("SELECT COUNT(1) FROM dbp049.einreichen WHERE bnummer = ? AND anummer = ? AND kid = ?");
+                checkifExists.setInt(1, bnummer);
+                checkifExists.setInt(2, aufgabenid);
+                checkifExists.setInt(3, kursid);
+                ResultSet itExists = checkifExists.executeQuery();
+                while (itExists.next()) {
+                    exists = itExists.getInt(1);
+                }
+                if (exists == 0) {
+                    PreparedStatement psmtm = con.prepareStatement("SELECT aid FROM FINAL TABLE (INSERT INTO dbp049.abgabe(abgabetext) VALUES(?))");
+                    psmtm.setString(1, loesung);
+                    ResultSet aiden = psmtm.executeQuery();
+                    while (aiden.next()) {
+                        aid = aiden.getInt(1);
+                    }
+
+
+                    PreparedStatement psmtm1 = con.prepareStatement("INSERT INTO dbp049.einreichen(bnummer,kid,anummer,aid) VALUES (?,?,?,?)");
+                    psmtm1.setInt(1, bnummer);
+                    psmtm1.setInt(2, kursid);
+                    psmtm1.setInt(3, aufgabenid);
+                    psmtm1.setInt(4, aid);
+                    psmtm1.executeUpdate();
+                    response.sendRedirect("/view_course?id=" + kursid);
+                } else {
+                    PrintWriter pw;
+                    response.setContentType("text/html");
+                    pw = response.getWriter();
+                    pw.println("Du hast schon eine Abgabe zu dieser Aufgabe erstellt");
+                    pw.close();
                 }
 
+            } catch (Exception e) {
+                e.printStackTrace();
 
-                PreparedStatement psmtm1 = con.prepareStatement("INSERT INTO dbp049.einreichen(bnummer,kid,anummer,aid) VALUES (?,?,?,?)");
-                psmtm1.setInt(1, bnummer);
-                psmtm1.setInt(2, kursid);
-                psmtm1.setInt(3, aufgabenid);
-                psmtm1.setInt(4, aid);
-                psmtm1.executeUpdate();
-                response.sendRedirect("/view_course?id="+kursid);
-            }else{
-                PrintWriter pw;
-                response.setContentType("text/html");
-                pw = response.getWriter();
-                pw.println("Du hast schon eine Abgabe zu dieser Aufgabe erstellt");
             }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-
         }
 
     }
