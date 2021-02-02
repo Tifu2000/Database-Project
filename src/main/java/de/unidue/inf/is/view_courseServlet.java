@@ -238,6 +238,8 @@ public class view_courseServlet extends HttpServlet {
             int erstellerid = -1;
             int aid = -1;
             int kursid = Integer.parseInt(request.getParameter("id"));
+            ArrayList<Integer> aide = new ArrayList<>();
+            int i = 0;
             PreparedStatement psmtm1 = con.prepareStatement("SELECT ersteller FROM dbp049.kurs WHERE kid = ?");
             psmtm1.setInt(1,kursid);
             ResultSet rs = psmtm1.executeQuery();
@@ -246,21 +248,36 @@ public class view_courseServlet extends HttpServlet {
             }
             System.out.println(erstellerid);
             if(erstellerid == benutzerid){
-                //Aid vorher rausnehmen
+                //Aid's vorher rausnehmen
                 PreparedStatement psmtm0 = con.prepareStatement("SELECT aid FROM dbp049.einreichen WHERE kid = ?");
                 psmtm0.setInt(1, kursid);
                 ResultSet Aid = psmtm0.executeQuery();
-                while (Aid.next()){
-                    aid = Aid.getInt(1);
+                while(Aid.next()){
+                    aide.add(Aid.getInt(1));
+                    i++;
                 }
                 //Einträge aus einreichen löschen
                 PreparedStatement psmtm = con.prepareStatement("DELETE FROM dbp049.einreichen WHERE kid = ?");
                 psmtm.setInt(1,kursid);
                 psmtm.executeUpdate();
+                //Einträge aus Bewerten löschen
+                PreparedStatement psmtm2b = con.prepareStatement("DELETE FROM dbp049.bewerten WHERE aid = ?");
+                i = 0;
+                while(i < aide.size()) {
+                    System.out.println(aide.get(i));
+                    psmtm2b.setInt(1, aide.get(i));
+                    psmtm2b.executeUpdate();
+                    i++;
+                }
                 //Einträge aus Abgabe löschen
                 PreparedStatement psmtm2 = con.prepareStatement("DELETE FROM dbp049.abgabe WHERE aid = ?");
-                psmtm2.setInt(1,aid);
-                psmtm2.executeUpdate();
+                i=0;
+                while(i < aide.size()) {
+                    System.out.println(aide.get(i));
+                    psmtm2.setInt(1, aide.get(i));
+                    psmtm2.executeUpdate();
+                    i++;
+                }
                 //Einträge aus Aufgabe löschen
                 PreparedStatement psmtm3 = con.prepareStatement("DELETE FROM dbp049.aufgabe WHERE kid = ?");
                 psmtm3.setInt(1,kursid);
