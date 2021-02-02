@@ -245,25 +245,16 @@ public class view_courseServlet extends HttpServlet {
                 erstellerid = rs.getInt(1);
             }
             System.out.println(erstellerid);
-<<<<<<< HEAD
             if(erstellerid == benutzerid){
                 //Aid's vorher rausnehmen
                 PreparedStatement psmtm0 = con.prepareStatement("SELECT aid FROM dbp049.einreichen WHERE kid = ?");
                 psmtm0.setInt(1, kursid);
                 ResultSet Aid = psmtm0.executeQuery();
-                while(Aid.next()){
+                while(Aid.next()) {
                     aide.add(Aid.getInt(1));
                     i++;
-=======
-            if (erstellerid == benutzerid) {
-                //Aid vorher rausnehmen
-                PreparedStatement psmtm0 = con.prepareStatement("SELECT aid FROM dbp049.einreichen WHERE kid = ?");
-                psmtm0.setInt(1, kursid);
-                ResultSet Aid = psmtm0.executeQuery();
-                while (Aid.next()) {
-                    aid = Aid.getInt(1);
->>>>>>> 78af29f31e7f37540043e7ba1ee7c430c67c40d2
                 }
+
                 //Einträge aus einreichen löschen
                 PreparedStatement psmtm = con.prepareStatement("DELETE FROM dbp049.einreichen WHERE kid = ?");
                 psmtm.setInt(1, kursid);
@@ -279,7 +270,7 @@ public class view_courseServlet extends HttpServlet {
                 }
                 //Einträge aus Abgabe löschen
                 PreparedStatement psmtm2 = con.prepareStatement("DELETE FROM dbp049.abgabe WHERE aid = ?");
-<<<<<<< HEAD
+
                 i=0;
                 while(i < aide.size()) {
                     System.out.println(aide.get(i));
@@ -287,10 +278,9 @@ public class view_courseServlet extends HttpServlet {
                     psmtm2.executeUpdate();
                     i++;
                 }
-=======
                 psmtm2.setInt(1, aid);
                 psmtm2.executeUpdate();
->>>>>>> 78af29f31e7f37540043e7ba1ee7c430c67c40d2
+
                 //Einträge aus Aufgabe löschen
                 PreparedStatement psmtm3 = con.prepareStatement("DELETE FROM dbp049.aufgabe WHERE kid = ?");
                 psmtm3.setInt(1, kursid);
@@ -325,3 +315,4 @@ public class view_courseServlet extends HttpServlet {
         fillTemplate(response);
     }
 }
+
