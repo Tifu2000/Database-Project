@@ -51,7 +51,10 @@ public class new_courseServlet extends HttpServlet {
         int benutzerid = 1;
 
         //Parameter überprüfen
-        if(kname.length() > 50){
+        if(kname == "" || beschreibung == ""){
+            pw.write("Du hast vergessen einen Namen oder eine Beschreibung anzugeben");
+        }
+        else if(kname.length() > 50){
             pw.write("Der Kursname ist zu lang");
         }else if(anzahl > 100 || anzahl < 0){
             pw.write("Die Teilnehmeranzahl ist ungültig, bitte gib eine ein die zwischen 0 und 100 liegt");
@@ -78,8 +81,8 @@ public class new_courseServlet extends HttpServlet {
         }catch(Exception e){
             e.printStackTrace();
         }
-    pw.close();
         }
+        pw.close();
     }
 
 

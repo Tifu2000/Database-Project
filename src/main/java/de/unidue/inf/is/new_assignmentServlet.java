@@ -124,6 +124,13 @@ public class new_assignmentServlet extends HttpServlet {
         int aufgabenid = Integer.parseInt(request.getParameter("anummer"));
         System.out.println(aufgabenid);
         String loesung = request.getParameter("loesung");
+        if(loesung == ""){
+            PrintWriter pw;
+            response.setContentType("text/html");
+            pw = response.getWriter();
+            pw.write("Du hast keine Lösung eingegeben");
+            pw.close();
+        }
         int aid = 0;
         int exists = 2;
         try (Connection con = DBUtil.getExternalConnection()) {
