@@ -1,5 +1,14 @@
 package de.unidue.inf.is;
 
+import de.unidue.inf.is.utils.DBUtil;
+import de.unidue.inf.is.utils.Freemarker;
+import freemarker.template.Template;
+import freemarker.template.TemplateException;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -9,17 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
-import de.unidue.inf.is.utils.DBUtil;
-import de.unidue.inf.is.utils.Freemarker;
-import freemarker.template.Template;
-import freemarker.template.TemplateException;
-
-public class newEnrollServlet extends HttpServlet{
+public class newEnrollServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private Map<String, Object> root = new HashMap<>();
     private List<CourseEnrollInfo> courseEnrollInfo = new ArrayList<CourseEnrollInfo>();
@@ -29,16 +28,33 @@ public class newEnrollServlet extends HttpServlet{
             return name;
         }
 
-        public void setName(String name) { this.name = name; }
+        public void setName(String name) {
+            this.name = name;
+        }
 
-        public  String getEinschreibeSchluessel(){return einschreibeSchluessel;}
-        public  void setEinschreibeSchluessel(String einschreibeSchluessel){this.einschreibeSchluessel = einschreibeSchluessel;}
+        public String getEinschreibeSchluessel() {
+            return einschreibeSchluessel;
+        }
 
-        public int getFreiePlaetze(){return freiePlaetze;}
-        public void setFreiePlaetze(int freiePlaetze){this.freiePlaetze = freiePlaetze;}
+        public void setEinschreibeSchluessel(String einschreibeSchluessel) {
+            this.einschreibeSchluessel = einschreibeSchluessel;
+        }
 
-        public boolean getEinschreibeSchluesselBool(){ return einschreibeSchluesselBool;}
-        public void setEinschreibeSchluesselBool(boolean einschreibeSchluesselBool){ this.einschreibeSchluesselBool = einschreibeSchluesselBool;}
+        public int getFreiePlaetze() {
+            return freiePlaetze;
+        }
+
+        public void setFreiePlaetze(int freiePlaetze) {
+            this.freiePlaetze = freiePlaetze;
+        }
+
+        public boolean getEinschreibeSchluesselBool() {
+            return einschreibeSchluesselBool;
+        }
+
+        public void setEinschreibeSchluesselBool(boolean einschreibeSchluesselBool) {
+            this.einschreibeSchluesselBool = einschreibeSchluesselBool;
+        }
 
 
         String name = "Invalid Name";
@@ -49,7 +65,7 @@ public class newEnrollServlet extends HttpServlet{
         public CourseEnrollInfo(String name, String einschreibeSchluessel, int freiePlaetze) {
 
             this.name = name;
-            if(einschreibeSchluessel != null && !einschreibeSchluessel.equals("")){
+            if (einschreibeSchluessel != null && !einschreibeSchluessel.equals("")) {
                 this.einschreibeSchluessel = einschreibeSchluessel;
                 this.einschreibeSchluesselBool = true;
             }
@@ -59,46 +75,46 @@ public class newEnrollServlet extends HttpServlet{
         }
     }
 
-    private void queryKursData(int kursid){
+    private void queryKursData(int kursid) {
         root.clear();
         courseEnrollInfo.clear();
         try (Connection connection = DBUtil.getExternalConnection()) {
             PreparedStatement psmtm = connection.prepareStatement("SELECT name, einschreibeschlüssel, freiePlaetze FROM dbp049.kurs where kid = ?");
-            psmtm.setInt(1,kursid);
+            psmtm.setInt(1, kursid);
             ResultSet rs = psmtm.executeQuery();
 
 
-            while(rs.next()){
-                CourseEnrollInfo ci = new CourseEnrollInfo(rs.getString(1),rs.getString(2),rs.getInt(3));
+            while (rs.next()) {
+                CourseEnrollInfo ci = new CourseEnrollInfo(rs.getString(1), rs.getString(2), rs.getInt(3));
                 courseEnrollInfo.add(ci);
             }
 
 
-        }catch(Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
         root.put("courseInformation", courseEnrollInfo);
     }
 
-    private boolean queryIsEnrolled(int kursid, int bnummer){
+    private boolean queryIsEnrolled(int kursid, int bnummer) {
 
         try (Connection connection = DBUtil.getExternalConnection()) {
             PreparedStatement psmtmIsEnrolled = connection.prepareStatement("SELECT COUNT(1) FROM dbp049.einschreiben WHERE bnummer = ? AND kid = ?");
-            psmtmIsEnrolled.setInt(1,bnummer);
-            psmtmIsEnrolled.setInt(2,kursid);
+            psmtmIsEnrolled.setInt(1, bnummer);
+            psmtmIsEnrolled.setInt(2, kursid);
             ResultSet rsIsEnrolled = psmtmIsEnrolled.executeQuery();
 
             //Sets the Boolean if the count is != 0 he is already enrolled
             boolean isEnrolledBool = false;
-            while (rsIsEnrolled.next()){
-                if(rsIsEnrolled.getInt(1)!=0){
+            while (rsIsEnrolled.next()) {
+                if (rsIsEnrolled.getInt(1) != 0) {
                     isEnrolledBool = true;
                 }
             }
 
             return isEnrolledBool;
 
-        } catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
@@ -108,16 +124,16 @@ public class newEnrollServlet extends HttpServlet{
 
     }
 
-    private void updateEinschreiben(int kursid,int bnummer){
+    private void updateEinschreiben(int kursid, int bnummer) {
         root.clear();
         courseEnrollInfo.clear();
 
-        try(Connection connection = DBUtil.getExternalConnection()){
+        try (Connection connection = DBUtil.getExternalConnection()) {
             PreparedStatement psmtmUpdateKurs = connection.prepareStatement("UPDATE dbp049.kurs SET freiePlaetze = freiePlaetze -1 WHERE kid = ?");
             psmtmUpdateKurs.setInt(1, kursid);
 
             int checkUpdateKurs = psmtmUpdateKurs.executeUpdate();
-            if(checkUpdateKurs==1){
+            if (checkUpdateKurs == 1) {
                 System.out.println("FreiePlaetze vom Kurs aktualisiert!");
             }
 
@@ -126,16 +142,15 @@ public class newEnrollServlet extends HttpServlet{
             psmtmInsertEinschreiben.setInt(2, kursid);
 
             int checkInsertEinschreiben = psmtmInsertEinschreiben.executeUpdate();
-            if(checkInsertEinschreiben==1){
+            if (checkInsertEinschreiben == 1) {
                 //No problems
                 System.out.println("Person wurde eingetragen!");
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
     }
-
 
     private void fillTemplate(HttpServletResponse response) {
         Template template = null;
@@ -153,17 +168,15 @@ public class newEnrollServlet extends HttpServlet{
         }
     }
 
-
-
     @Override
-    protected void doPost(HttpServletRequest request,HttpServletResponse response)
-            throws ServletException, IOException{
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
 
         int kursid = Integer.parseInt(request.getParameter("id"));
 
 
         String enrollmentKey = "";
-        if(request.getParameterMap().containsKey("enrollkey")){
+        if (request.getParameterMap().containsKey("enrollkey")) {
             enrollmentKey = request.getParameter("enrollkey");
         }
 
@@ -175,35 +188,35 @@ public class newEnrollServlet extends HttpServlet{
             KursFreiePlaetze = InfoKursData.getFreiePlaetze();
             System.out.println("Die Vorlesung ist:" + KursFreiePlaetze);
             Kurseinschreibeschluessel = InfoKursData.getEinschreibeSchluessel();
-            System.out.println("Das Passwort ist:"+ Kurseinschreibeschluessel);
+            System.out.println("Das Passwort ist:" + Kurseinschreibeschluessel);
 
 
         } catch (Exception e) {
             e.printStackTrace();
         }
         System.out.println("KID Received is:" + kursid);
-        System.out.println("POST Request Received with "+ enrollmentKey);
+        System.out.println("POST Request Received with " + enrollmentKey);
 
-        try{
-            if(KursFreiePlaetze > 0){
-                if (enrollmentKey.equals(Kurseinschreibeschluessel)){
+        try {
+            if (KursFreiePlaetze > 0) {
+                if (enrollmentKey.equals(Kurseinschreibeschluessel)) {
                     //muss noch getestet werden ob to person schon drin ist.
-                    if(!queryIsEnrolled(kursid,1)){
-                        updateEinschreiben(kursid,1);
-                    }else{
+                    if (!queryIsEnrolled(kursid, 1)) {
+                        updateEinschreiben(kursid, 1);
+                    } else {
                         //Error Nutzer ist schon eingeschrieben
                         System.out.println("Nutzer ist schon eingeschrieben!");
                     }
 
-                }else{
+                } else {
                     //Error Einschreibeschlüssel falsch
                     System.out.println("Falscher EinschreibeSchlüssel");
                 }
-            }else{
+            } else {
                 //Error nicht genug Plätze
                 System.out.println("nicht genug Plätze");
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
@@ -215,6 +228,7 @@ public class newEnrollServlet extends HttpServlet{
         doGet(request, response);
 
     }
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
