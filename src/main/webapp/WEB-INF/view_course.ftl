@@ -21,7 +21,7 @@ Anzahl freier Plätze:${courseInfo.freeSeats}</p>
         <a href="/new_assignment?kursid=${courseInfo.kursid}&anummer=${t.anummer}">${t.name}</a>
         <p>${t.abgabetext}</p>
         <p>
-            <#if t.note == 0>Noch keine Bewertung</#if>
+            <#if t.aid == 0>Noch keine Abgabe :(<#elseif t.note == 0>Noch keine Bewertung</#if>
             <#if t.note != 0>${t.note}</#if>
         </p>
     </#list>
