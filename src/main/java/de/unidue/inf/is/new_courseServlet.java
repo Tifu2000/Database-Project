@@ -41,9 +41,21 @@ public class new_courseServlet extends HttpServlet {
         String kname = request.getParameter("name");
         System.out.println(kname);
         String einschreibeschluessel = request.getParameter("einschreibeschlüssel");
-        int anzahl = Integer.parseInt(request.getParameter("anz. freier Plätze"));
+        int anzahl;
+        if(request.getParameter("anz. freier Plätze") == ""){
+            anzahl = -1;
+        }else {
+            anzahl = Integer.parseInt(request.getParameter("anz. freier Plätze"));
+        }
         String beschreibung = request.getParameter("beschreibung");
         int benutzerid = 1;
+
+        //Parameter überprüfen
+        if(kname.length() > 50){
+            pw.write("Der Kursname ist zu lang");
+        }else if(anzahl > 100 || anzahl < 0){
+            pw.write("Die Teilnehmeranzahl ist ungültig, bitte gib eine ein die zwischen 0 und 100 liegt");
+        }else{
 
         try{
             DBUtil.getExternalConnection();
@@ -67,6 +79,7 @@ public class new_courseServlet extends HttpServlet {
             e.printStackTrace();
         }
     pw.close();
+        }
     }
 
 
