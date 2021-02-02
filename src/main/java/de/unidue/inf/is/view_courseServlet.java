@@ -11,7 +11,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.rmi.activation.ActivationID;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -161,24 +160,23 @@ public class view_courseServlet extends HttpServlet {
             root.put("subscribed", subscribed);
 
             if (subscribed) {
-                PreparedStatement getCourseData = connection.prepareStatement("select ANUMMER, NAME, partTwo.AID, ABGABETEXT, NOTE from\n" +
-                        "(select ANUMMER, NAME, partOne.AID, ABGABETEXT from\n" +
+                PreparedStatement getCourseData = connection.prepareStatement("select ANUMMER, NAME, kursAufgabenUndAbgabeIDsUndInhalt.AID, ABGABETEXT, NOTE from\n" +
+                        "(select ANUMMER, NAME, kursAufgabenUndAbgabeIDs.AID, ABGABETEXT from\n" +
                         "(select kursAufgaben.ANUMMER, NAME, AID from\n" +
                         "(select * from (select ANUMMER, NAME from DBP049.AUFGABE where KID = ?)) as kursAufgaben\n" +
                         "left join\n" +
                         "(select ANUMMER, AID from DBP049.EINREICHEN where KID = ? and BNUMMER = ?) as eingereichteAbgabeIDs\n" +
-                        "on kursAufgaben.ANUMMER = eingereichteAbgabeIDs.ANUMMER) as partOne\n" +
+                        "on kursAufgaben.ANUMMER = eingereichteAbgabeIDs.ANUMMER) as kursAufgabenUndAbgabeIDs\n" +
                         "left join\n" +
-                        "DBP049.ABGABE as fix on partOne.AID = fix.AID) as partTwo\n" +
+                        "DBP049.ABGABE as abgabeInhalt on kursAufgabenUndAbgabeIDs.AID = abgabeInhalt.AID) as kursAufgabenUndAbgabeIDsUndInhalt\n" +
                         "left join\n" +
-                        "(select AID, NOTE from DBP049.BEWERTEN) as bewerteteAbgaben\n" +
-                        "on partTwo.AID = bewerteteAbgaben.AID ORDER BY partTwo.ANUMMER" +
-                        "");
+                        "(select AID, AVG(NOTE) as NOTE from DBP049.BEWERTEN group by AID) as bewerteteAbgaben\n" +
+                        "on kursAufgabenUndAbgabeIDsUndInhalt.AID = bewerteteAbgaben.AID ORDER BY kursAufgabenUndAbgabeIDsUndInhalt.ANUMMER");
                 // GEADDED: ORDER BY partTwo.ANUMMER
                 //AVG noch machen
 
 
-                getCourseData.setInt(1,kursid);
+                getCourseData.setInt(1, kursid);
                 getCourseData.setInt(2, kursid);
                 getCourseData.setInt(3, 1);
                 //getCourseData.setInt(4,1);
@@ -187,13 +185,13 @@ public class view_courseServlet extends HttpServlet {
                 List<TaskInfo> taskInfoList = new ArrayList<>();
                 while (resultSet.next()) {
                     TaskInfo taskInfo = new TaskInfo(resultSet.getInt(1), resultSet.getString(2), resultSet.getInt(3), resultSet.getString(4), resultSet.getInt(5));
-                    if(taskInfo.abgabetext == null)
+                    if (taskInfo.abgabetext == null)
                         taskInfo.abgabetext = "";
-                    if(taskInfo.name == null)
+                    if (taskInfo.name == null)
                         taskInfo.name = "";
                     taskInfoList.add(taskInfo);
                 }
-                root.put("taskInfo",taskInfoList);
+                root.put("taskInfo", taskInfoList);
             }
 
             PreparedStatement psmtm = connection.prepareStatement("SELECT name, beschreibungstext, freieplaetze, ersteller FROM dbp049.kurs where kid = ?");
@@ -204,7 +202,7 @@ public class view_courseServlet extends HttpServlet {
             while (rs.next()) {
                 ci = new CourseInfo(rs.getString(1), rs.getInt(3), rs.getString(4), rs.getString(2), kursid);
             }
-            if(ci != null){
+            if (ci != null) {
                 root.put("courseInfo", ci);
             }
 
@@ -233,7 +231,7 @@ public class view_courseServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        try(Connection con = DBUtil.getExternalConnection()){
+        try (Connection con = DBUtil.getExternalConnection()) {
             int benutzerid = 1;
             int erstellerid = -1;
             int aid = -1;
@@ -241,12 +239,13 @@ public class view_courseServlet extends HttpServlet {
             ArrayList<Integer> aide = new ArrayList<>();
             int i = 0;
             PreparedStatement psmtm1 = con.prepareStatement("SELECT ersteller FROM dbp049.kurs WHERE kid = ?");
-            psmtm1.setInt(1,kursid);
+            psmtm1.setInt(1, kursid);
             ResultSet rs = psmtm1.executeQuery();
             while (rs.next()) {
                 erstellerid = rs.getInt(1);
             }
             System.out.println(erstellerid);
+<<<<<<< HEAD
             if(erstellerid == benutzerid){
                 //Aid's vorher rausnehmen
                 PreparedStatement psmtm0 = con.prepareStatement("SELECT aid FROM dbp049.einreichen WHERE kid = ?");
@@ -255,10 +254,19 @@ public class view_courseServlet extends HttpServlet {
                 while(Aid.next()){
                     aide.add(Aid.getInt(1));
                     i++;
+=======
+            if (erstellerid == benutzerid) {
+                //Aid vorher rausnehmen
+                PreparedStatement psmtm0 = con.prepareStatement("SELECT aid FROM dbp049.einreichen WHERE kid = ?");
+                psmtm0.setInt(1, kursid);
+                ResultSet Aid = psmtm0.executeQuery();
+                while (Aid.next()) {
+                    aid = Aid.getInt(1);
+>>>>>>> 78af29f31e7f37540043e7ba1ee7c430c67c40d2
                 }
                 //Einträge aus einreichen löschen
                 PreparedStatement psmtm = con.prepareStatement("DELETE FROM dbp049.einreichen WHERE kid = ?");
-                psmtm.setInt(1,kursid);
+                psmtm.setInt(1, kursid);
                 psmtm.executeUpdate();
                 //Einträge aus Bewerten löschen
                 PreparedStatement psmtm2b = con.prepareStatement("DELETE FROM dbp049.bewerten WHERE aid = ?");
@@ -271,6 +279,7 @@ public class view_courseServlet extends HttpServlet {
                 }
                 //Einträge aus Abgabe löschen
                 PreparedStatement psmtm2 = con.prepareStatement("DELETE FROM dbp049.abgabe WHERE aid = ?");
+<<<<<<< HEAD
                 i=0;
                 while(i < aide.size()) {
                     System.out.println(aide.get(i));
@@ -278,21 +287,25 @@ public class view_courseServlet extends HttpServlet {
                     psmtm2.executeUpdate();
                     i++;
                 }
+=======
+                psmtm2.setInt(1, aid);
+                psmtm2.executeUpdate();
+>>>>>>> 78af29f31e7f37540043e7ba1ee7c430c67c40d2
                 //Einträge aus Aufgabe löschen
                 PreparedStatement psmtm3 = con.prepareStatement("DELETE FROM dbp049.aufgabe WHERE kid = ?");
-                psmtm3.setInt(1,kursid);
+                psmtm3.setInt(1, kursid);
                 psmtm3.executeUpdate();
                 //Einträge aus Einschreiben löschen
                 PreparedStatement psmtm4 = con.prepareStatement("DELETE FROM dbp049.einschreiben WHERE kid = ?");
-                psmtm4.setInt(1,kursid);
+                psmtm4.setInt(1, kursid);
                 psmtm4.executeUpdate();
                 //Eintrag aus Kurs löschen
                 PreparedStatement psmtm5 = con.prepareStatement("DELETE FROM dbp049.kurs WHERE kid = ?");
-                psmtm5.setInt(1,kursid);
+                psmtm5.setInt(1, kursid);
                 psmtm5.executeUpdate();
                 //Zurück zu viewMain schicken
                 response.sendRedirect("/viewMain");
-            }else{
+            } else {
                 PrintWriter pw;
                 response.setContentType("text/html");
                 pw = response.getWriter();
@@ -300,7 +313,7 @@ public class view_courseServlet extends HttpServlet {
             }
 
 
-        }catch(Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
