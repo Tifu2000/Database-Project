@@ -80,6 +80,7 @@ public class newEnrollServlet extends HttpServlet {
         root.clear();
         courseEnrollInfo.clear();
         try (Connection connection = DBUtil.getExternalConnection()) {
+            //Erstellt eine Tabelle mit den nötigen Kursinformationen
             PreparedStatement psmtm = connection.prepareStatement("SELECT name, einschreibeschlüssel, freiePlaetze FROM dbp049.kurs where kid = ?");
             psmtm.setInt(1, kursid);
             ResultSet rs = psmtm.executeQuery();
@@ -177,6 +178,7 @@ public class newEnrollServlet extends HttpServlet {
 
 
         String enrollmentKey = "";
+        //Überprüft ob das Textfeld existiert
         if (request.getParameterMap().containsKey("enrollkey")) {
             enrollmentKey = request.getParameter("enrollkey");
         }
@@ -245,15 +247,6 @@ public class newEnrollServlet extends HttpServlet {
         //request.getRequestDispatcher("new_Enroll.ftl").forward(request, response);
         int kursid = Integer.parseInt(request.getParameter("id"));
 
-
-
-        /*ToDO:
-        //Ein name wird Ausgelassen wenn nichts angegeben wird. Wir wollen vielleicht sowas wie:
-        //"zu dieser ID gibt es keinen Kurs!"
-
-        Die error dem Nutzer ausgeben!!
-        <#if errormsg><p>${errormsg}</p></#if>
-        */
         queryKursData(kursid);
         //request.setAttribute("errormsg","Falscher EinschreibeSchlüssel");
         fillTemplate(response);

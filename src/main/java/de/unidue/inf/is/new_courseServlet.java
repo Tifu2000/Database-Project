@@ -73,12 +73,13 @@ public class new_courseServlet extends HttpServlet {
             pstmt.setInt(5,benutzerid);
 
             int check = pstmt.executeUpdate();
+            con.close();
 
             if(check==1){
                 pw.println("Neuer Kurs erfolgreich eingefügt!");
             }
 
-        }catch(Exception e){
+        }catch(Exception e) {
             e.printStackTrace();
         }
         }

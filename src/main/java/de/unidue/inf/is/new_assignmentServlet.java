@@ -132,6 +132,7 @@ public class new_assignmentServlet extends HttpServlet {
             pw.close();
         }else {
             int aid = 0;
+            //Zeigt die Anzahl der Abgaben des Nutzers an, bei 1 oder höher kann keine weitere Abgabe erstellt werden
             int exists = 2;
             try (Connection con = DBUtil.getExternalConnection()) {
                 PreparedStatement checkifExists = con.prepareStatement("SELECT COUNT(1) FROM dbp049.einreichen WHERE bnummer = ? AND anummer = ? AND kid = ?");
@@ -143,6 +144,7 @@ public class new_assignmentServlet extends HttpServlet {
                     exists = itExists.getInt(1);
                 }
                 if (exists == 0) {
+                    //Füge in abgabe ein. Final nimmt sich die zuletzt erstellte Spalte, in diesem Fall die aid
                     PreparedStatement psmtm = con.prepareStatement("SELECT aid FROM FINAL TABLE (INSERT INTO dbp049.abgabe(abgabetext) VALUES(?))");
                     psmtm.setString(1, loesung);
                     ResultSet aiden = psmtm.executeQuery();
@@ -150,7 +152,7 @@ public class new_assignmentServlet extends HttpServlet {
                         aid = aiden.getInt(1);
                     }
 
-
+                    //Füge in einreichen die nötigen Parameter ein, darunter die vorher gesuchte aid
                     PreparedStatement psmtm1 = con.prepareStatement("INSERT INTO dbp049.einreichen(bnummer,kid,anummer,aid) VALUES (?,?,?,?)");
                     psmtm1.setInt(1, bnummer);
                     psmtm1.setInt(2, kursid);
