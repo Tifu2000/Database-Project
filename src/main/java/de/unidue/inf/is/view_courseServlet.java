@@ -159,21 +159,20 @@ public class view_courseServlet extends HttpServlet {
             System.out.println("is subscribed" + subscribed);
             root.put("subscribed", subscribed);
 
-            if (subscribed) {
+            if (subscribed)  { //Wenn man im Kurs eingeschrieben ist, wird dies zusätzlich angezeigt
+                //Am Ende entsteht eine Tabelle wo alle Abgaben mit ihren nötigen Informationen gespeichert werden
                 PreparedStatement getCourseData = connection.prepareStatement("select ANUMMER, NAME, kursAufgabenUndAbgabeIDsUndInhalt.AID, ABGABETEXT, NOTE from\n" +
                         "(select ANUMMER, NAME, kursAufgabenUndAbgabeIDs.AID, ABGABETEXT from\n" +
-                        "(select kursAufgaben.ANUMMER, NAME, AID from\n" +
-                        "(select * from (select ANUMMER, NAME from DBP049.AUFGABE where KID = ?)) as kursAufgaben\n" +
-                        "left join\n" +
-                        "(select ANUMMER, AID from DBP049.EINREICHEN where KID = ? and BNUMMER = ?) as eingereichteAbgabeIDs\n" +
-                        "on kursAufgaben.ANUMMER = eingereichteAbgabeIDs.ANUMMER) as kursAufgabenUndAbgabeIDs\n" +
-                        "left join\n" +
-                        "DBP049.ABGABE as abgabeInhalt on kursAufgabenUndAbgabeIDs.AID = abgabeInhalt.AID) as kursAufgabenUndAbgabeIDsUndInhalt\n" +
-                        "left join\n" +
-                        "(select AID, AVG(NOTE) as NOTE from DBP049.BEWERTEN group by AID) as bewerteteAbgaben\n" +
+                            "(select kursAufgaben.ANUMMER, NAME, AID from\n" +
+                                "(select ANUMMER, NAME from DBP049.AUFGABE where KID = ?) as kursAufgaben\n" + //ANummer und Aufgabenname von jeder Aufgabe des Kurses suchen
+                                "left join\n" + //Erstellt eine Tabelle, wo alle Aufgabe mit ihren Abgaben verknüpft werden(Abhängig vom Kurs und Benutzer)
+                                "(select ANUMMER, AID from DBP049.EINREICHEN where KID = ? and BNUMMER = ?) as eingereichteAbgabeIDs\n" + // Sucht alle Abgaben und Aufgaben des Benutzers
+                                "on kursAufgaben.ANUMMER = eingereichteAbgabeIDs.ANUMMER) as kursAufgabenUndAbgabeIDs\n" +
+                            "left join\n" + //Verknüpfe jede Abgabe mit dem Abgabetext
+                            "DBP049.ABGABE as abgabeInhalt on kursAufgabenUndAbgabeIDs.AID = abgabeInhalt.AID) as kursAufgabenUndAbgabeIDsUndInhalt\n" +
+                        "left join\n" + //Verküpfe noch die durchschnittliche Note zu den Abgaben
+                        "(select AID, AVG(NOTE) as NOTE from DBP049.BEWERTEN group by AID) as bewerteteAbgaben\n" + //Abgabe mit Durchschnittsnote erhalten
                         "on kursAufgabenUndAbgabeIDsUndInhalt.AID = bewerteteAbgaben.AID ORDER BY kursAufgabenUndAbgabeIDsUndInhalt.ANUMMER");
-                // GEADDED: ORDER BY partTwo.ANUMMER
-                //AVG noch machen
 
 
                 getCourseData.setInt(1, kursid);
@@ -181,6 +180,8 @@ public class view_courseServlet extends HttpServlet {
                 getCourseData.setInt(3, 1);
                 //getCourseData.setInt(4,1);
 
+
+                //Packe die Abgabeninfos in eine Liste
                 ResultSet resultSet = getCourseData.executeQuery();
                 List<TaskInfo> taskInfoList = new ArrayList<>();
                 while (resultSet.next()) {
@@ -194,7 +195,10 @@ public class view_courseServlet extends HttpServlet {
                 root.put("taskInfo", taskInfoList);
             }
 
-            PreparedStatement psmtm = connection.prepareStatement("SELECT name, beschreibungstext, freieplaetze, ersteller FROM dbp049.kurs where kid = ?");
+            PreparedStatement psmtm = connection.prepareStatement("SELECT name, beschreibungstext, freieplaetze , b.bname FROM " +
+                    "((SELECT name, beschreibungstext, freieplaetze, ersteller FROM dbp049.kurs where kid = ?) as k " +
+                                                                        "JOIN (select bnummer, name as bname FROM dbp049.benutzer) as b ON b.bnummer = k.ersteller)");
+
             psmtm.setInt(1, kursid);
 
             ResultSet rs = psmtm.executeQuery();
@@ -233,18 +237,20 @@ public class view_courseServlet extends HttpServlet {
             throws ServletException, IOException {
         try (Connection con = DBUtil.getExternalConnection()) {
             int benutzerid = 1;
+            //Initialisiere erstellerid und aid als ein Wert der nicht existieren kann
             int erstellerid = -1;
             int aid = -1;
             int kursid = Integer.parseInt(request.getParameter("id"));
             ArrayList<Integer> aide = new ArrayList<>();
             int i = 0;
+            //Suche Ersteller des Kurses
             PreparedStatement psmtm1 = con.prepareStatement("SELECT ersteller FROM dbp049.kurs WHERE kid = ?");
             psmtm1.setInt(1, kursid);
             ResultSet rs = psmtm1.executeQuery();
             while (rs.next()) {
                 erstellerid = rs.getInt(1);
             }
-            System.out.println(erstellerid);
+            // Überprüfe ob die Person die den Kurs löschen will, der Ersteller ist
             if(erstellerid == benutzerid){
                 //Aid's vorher rausnehmen
                 PreparedStatement psmtm0 = con.prepareStatement("SELECT aid FROM dbp049.einreichen WHERE kid = ?");
@@ -296,6 +302,7 @@ public class view_courseServlet extends HttpServlet {
                 //Zurück zu viewMain schicken
                 response.sendRedirect("/viewMain");
             } else {
+                //Wenn der Benutzer nicht derjenige ist der den Kurs erstellt hat
                 PrintWriter pw;
                 response.setContentType("text/html");
                 pw = response.getWriter();

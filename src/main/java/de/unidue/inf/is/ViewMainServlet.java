@@ -87,8 +87,9 @@ public class ViewMainServlet extends HttpServlet {
         List availableCourses = new ArrayList<Course>();
         List subscribedCourses = new ArrayList<Course>();
         try (Connection connection = DBUtil.getExternalConnection()) {
+            //Erstellt eine Tabelle mit den eingeschriebenen Kursen
             PreparedStatement preparedStatement = connection.prepareStatement("select VISITEDCOURSE.NAME, CREATOR.NAME, VISITEDCOURSE.FREIEPLAETZE, VISITEDCOURSE.KID from\n" +
-                    "(select KID, NAME, BESCHREIBUNGSTEXT, ERSTELLER, FREIEPLAETZE from (select kid as ekid from DBP049.EINSCHREIBEN WHERE BNUMMER = ?)\n" +
+                    "(select KID, NAME, BESCHREIBUNGSTEXT, ERSTELLER, FREIEPLAETZE from (select kid as ekid from DBP049.EINSCHREIBEN WHERE BNUMMER = ?)\n" + //Alle KursIds in denen man eingeschrieben ist
                     "inner join DBP049.KURS as visitedCourse on ekid = visitedCourse.KID) as VISITEDCOURSE join DBP049.BENUTZER as CREATOR on ERSTELLER = BNUMMER");
             preparedStatement.setInt(1, userID);
             ResultSet resultSet = preparedStatement.executeQuery();
@@ -98,9 +99,9 @@ public class ViewMainServlet extends HttpServlet {
                 System.out.println(course.toString());
             }
 
-
+            //Alle Kurse in denen man nicht eingeschrieben ist
             PreparedStatement preparedStatement1 = connection.prepareStatement("select COURSE.KID, COURSE.NAME, COURSE.FREIEPLAETZE, USER.NAME\n" +
-                    "from (select * from DBP049.KURS where KID not in (select KID from DBP049.EINSCHREIBEN where BNUMMER = ?))\n" +
+                    "from (select * from DBP049.KURS where KID not in (select KID from DBP049.EINSCHREIBEN where BNUMMER = ?))\n" + //Alle KIDs in denen man nicht eingeschrieben ist
                     "as COURSE inner join DBP049.BENUTZER as USER on COURSE.ERSTELLER = USER.BNUMMER");
             preparedStatement1.setInt(1, userID);
 
