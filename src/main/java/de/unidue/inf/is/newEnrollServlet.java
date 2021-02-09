@@ -199,11 +199,11 @@ public class newEnrollServlet extends HttpServlet {
         }
         System.out.println("KID Received is:" + kursid);
         System.out.println("POST Request Received with " + enrollmentKey);
-
+        PrintWriter pw;
+        response.setContentType("text/html");
+        pw = response.getWriter();
         try {
-            PrintWriter pw;
-            response.setContentType("text/html");
-            pw = response.getWriter();
+
             if (KursFreiePlaetze > 0) {
                 if (enrollmentKey.equals(Kurseinschreibeschluessel)) {
                     //muss noch getestet werden ob to person schon drin ist.
@@ -227,28 +227,22 @@ public class newEnrollServlet extends HttpServlet {
                 pw.println("ERROR: Es ist leider nicht genug Platz im Kurs vorhanden!");
                 System.out.println("nicht genug Plätze");
             }
-            pw.close();
+
         } catch (Exception e) {
+            pw.println("Es ist ein Fehler bei der Datenbank aufgetaucht!");
             e.printStackTrace();
         }
-
-        /*
-        StringBuilder error = new StringBuilder();
-        error.append("Your Enrollment Key Is not correct");
-        * */
-
-        //doGet(request, response);
-
+        pw.close();
     }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        //request.getRequestDispatcher("new_Enroll.ftl").forward(request, response);
+
+
         int kursid = Integer.parseInt(request.getParameter("id"));
 
         queryKursData(kursid);
-        //request.setAttribute("errormsg","Falscher EinschreibeSchlüssel");
         fillTemplate(response);
 
     }

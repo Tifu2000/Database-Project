@@ -80,6 +80,7 @@ public class new_courseServlet extends HttpServlet {
             }
 
         }catch(Exception e) {
+            pw.println("Es ist ein Fehler bei der Datenbank aufgetaucht!");
             e.printStackTrace();
         }
         }

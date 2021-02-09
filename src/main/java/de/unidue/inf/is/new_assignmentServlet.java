@@ -124,12 +124,13 @@ public class new_assignmentServlet extends HttpServlet {
         int aufgabenid = Integer.parseInt(request.getParameter("anummer"));
         System.out.println(aufgabenid);
         String loesung = request.getParameter("loesung");
-        if(loesung == ""){
-            PrintWriter pw;
-            response.setContentType("text/html");
-            pw = response.getWriter();
+
+        PrintWriter pw;
+        response.setContentType("text/html");
+        pw = response.getWriter();
+
+        if(loesung.equals("")){
             pw.write("Du hast keine Lösung eingegeben");
-            pw.close();
         }else {
             int aid = 0;
             //Zeigt die Anzahl der Abgaben des Nutzers an, bei 1 oder höher kann keine weitere Abgabe erstellt werden
@@ -161,18 +162,18 @@ public class new_assignmentServlet extends HttpServlet {
                     psmtm1.executeUpdate();
                     response.sendRedirect("/view_course?id=" + kursid);
                 } else {
-                    PrintWriter pw;
-                    response.setContentType("text/html");
-                    pw = response.getWriter();
+
                     pw.println("Du hast schon eine Abgabe zu dieser Aufgabe erstellt");
-                    pw.close();
                 }
 
             } catch (Exception e) {
+                pw.println("Es ist ein Fehler bei der Datenbank aufgetaucht!");
                 e.printStackTrace();
 
             }
+
         }
+        pw.close();
 
     }
 

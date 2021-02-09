@@ -235,6 +235,9 @@ public class view_courseServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        PrintWriter pw;
+        response.setContentType("text/html");
+        pw = response.getWriter();
         try (Connection con = DBUtil.getExternalConnection()) {
             int benutzerid = 1;
             //Initialisiere erstellerid und aid als ein Wert der nicht existieren kann
@@ -303,16 +306,16 @@ public class view_courseServlet extends HttpServlet {
                 response.sendRedirect("/viewMain");
             } else {
                 //Wenn der Benutzer nicht derjenige ist der den Kurs erstellt hat
-                PrintWriter pw;
-                response.setContentType("text/html");
-                pw = response.getWriter();
+
                 pw.println("Du kannst den Kurs nicht löschen, da du nicht der Ersteller bist");
             }
 
 
         } catch (Exception e) {
+            pw.println("Es ist ein Fehler bei der Datenbank aufgetaucht!");
             e.printStackTrace();
         }
+        pw.close();
     }
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
